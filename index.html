@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="오늘, 영어" />
+  <title>오늘, 영어</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #EFECE4;
+      --bg-app: #FAF8F2;
+      --bg-header: #E1F0E9;
+      --card-ivory: #F3EEE3;
+      --card-white: #FFFFFF;
+      --mint-main: #CBE5D9;
+      --mint-hover: #BCDCCD;
+      --mint-soft: #E5F3EC;
+      --mint-text: #224638;
+      --sky-main: #CFE2F5;
+      --sky-soft: #E6F0FA;
+      --sky-text: #244563;
+      --weekend-bg: #D9DDF3;
+      --weekend-text: #353B63;
+      --text-main: #2C3330;
+      --text-sub: #66706C;
+      --text-muted: #98A19D;
+      --border-soft: #E5E0D5;
+      --shadow-soft: 0 4px 16px rgba(44, 51, 48, 0.05);
+      --shadow-card: 0 2px 10px rgba(44, 51, 48, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 30px rgba(44, 51, 48, 0.06);
+    }
+
+    /* Header */
+    .app-header {
+      background-color: var(--bg-header);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill-btn {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(44, 51, 48, 0.07);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-pill-btn:active {
+      background: #FFFFFF;
+    }
+
+    .icon-pill-btn.active-nav {
+      background: var(--mint-main);
+      color: var(--mint-text);
+      border-color: transparent;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 20px 20px 28px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Screen */
+    .week-section {
+      text-align: center;
+      margin-top: 4px;
+      margin-bottom: 22px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .week-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .week-day-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--sky-soft);
+      color: var(--sky-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .day-circle.done {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+    }
+
+    .day-circle.weekend-done {
+      background-color: var(--weekend-bg);
+      color: var(--weekend-text);
+    }
+
+    .day-circle.today-ring {
+      box-shadow: 0 0 0 2.5px #9EC7B5;
+    }
+
+    .day-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .topic-card {
+      background-color: var(--card-ivory);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+    }
+
+    .sky-pill {
+      display: inline-block;
+      background-color: var(--sky-main);
+      color: var(--sky-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .topic-title-ko {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text-main);
+      word-break: keep-all;
+      margin: 0 0 10px;
+    }
+
+    .topic-sub-en {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .weekend-banner {
+      background-color: var(--weekend-bg);
+      color: var(--weekend-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .change-topic-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .change-topic-btn {
+      background-color: var(--mint-soft);
+      color: var(--mint-text);
+      border: 1px solid rgba(34, 70, 56, 0.12);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .change-topic-btn:active {
+      background-color: var(--mint-main);
+    }
+
+    .primary-cta {
+      width: 100%;
+      height: 56px;
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      border: none;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: background 0.15s ease, transform 0.1s ease;
+      margin-top: auto;
+    }
+
+    .primary-cta:active {
+      background-color: var(--mint-hover);
+      transform: scale(0.99);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .step-item {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-item.active {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      font-weight: 700;
+    }
+
+    .step-line {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Reading Screen */
+    .level-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      justify-content: center;
+    }
+
+    .level-tab {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background-color: var(--card-white);
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .level-tab.active {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .reading-card {
+      background-color: var(--card-ivory);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .reading-hint {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reading-text {
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--text-main);
+      word-spacing: 1px;
+    }
+
+    .word-span {
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 1px 2px;
+      transition: background 0.15s ease;
+    }
+
+    .word-span:hover, .word-span.selected {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+    }
+
+    .word-popup {
+      margin-top: 12px;
+      background-color: var(--card-white);
+      border: 1px solid var(--mint-main);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-soft);
+      font-size: 14px;
+    }
+
+    .word-popup.show {
+      display: flex;
+    }
+
+    .translation-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-sub);
+      display: none;
+      word-break: keep-all;
+    }
+
+    .translation-box.show {
+      display: block;
+    }
+
+    .audio-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speed-btn {
+      background: var(--mint-soft);
+      color: var(--mint-text);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: var(--mint-main);
+    }
+
+    .play-btn {
+      background: var(--mint-main);
+      color: var(--mint-text);
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      width: 36px;
+      height: 20px;
+      background: #DCE2DF;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .toggle-switch.on {
+      background: #9CCCB7;
+    }
+
+    .toggle-knob {
+      width: 16px;
+      height: 16px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(16px);
+    }
+
+    /* Writing Screen */
+    .question-box {
+      background-color: var(--sky-main);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .question-main {
+      padding: 16px 18px;
+      text-align: center;
+    }
+
+    .question-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sky-text);
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .ref-toggle-bar {
+      background-color: rgba(255, 255, 255, 0.45);
+      padding: 9px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sky-text);
+      cursor: pointer;
+      border-top: 1px solid rgba(36, 69, 99, 0.08);
+    }
+
+    .ref-drawer {
+      display: none;
+      background-color: #F4F8FC;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-main);
+      border-top: 1px solid rgba(36, 69, 99, 0.08);
+    }
+
+    .ref-drawer.show {
+      display: block;
+    }
+
+    .expr-chip {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1px solid var(--sky-main);
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin: 3px 4px 3px 0;
+      font-size: 12.5px;
+    }
+
+    .writing-input-card {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .writing-textarea {
+      width: 100%;
+      min-height: 105px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .writing-actions-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .secondary-pill-btn {
+      background-color: var(--sky-main);
+      color: var(--sky-text);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .feedback-card {
+      background-color: var(--mint-soft);
+      border: 1px solid var(--mint-main);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .feedback-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--mint-text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .feedback-body {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .feedback-note {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .inline-ask-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-ask-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: transparent;
+    }
+
+    .inline-ask-send {
+      background: var(--mint-main);
+      color: var(--mint-text);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qa-thread {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qa-item {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Speaking Screen */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      overflow-y: auto;
+      max-height: 360px;
+      padding-right: 2px;
+    }
+
+    .chat-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-row.ai {
+      align-items: flex-start;
+    }
+
+    .chat-row.user {
+      align-items: flex-end;
+    }
+
+    .ai-bubble-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 88%;
+    }
+
+    .ai-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--sky-main);
+      color: var(--sky-text);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bubble-ai {
+      background-color: var(--sky-main);
+      color: var(--text-main);
+      padding: 12px 15px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      cursor: pointer;
+    }
+
+    .bubble-user {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      padding: 12px 15px;
+      border-radius: 16px;
+      border-top-right-radius: 4px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      max-width: 82%;
+      font-weight: 500;
+    }
+
+    .inline-tip-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      margin-top: 6px;
+      max-width: 88%;
+      box-shadow: var(--shadow-card);
+    }
+
+    .speaking-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .mic-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .side-circle-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-type-speak {
+      background-color: var(--card-ivory);
+      color: var(--text-sub);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-ask-speak {
+      background-color: var(--sky-main);
+      color: var(--sky-text);
+    }
+
+    .mic-main-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      border: 4px solid var(--mint-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .mic-main-btn.listening {
+      background-color: #B4DBC9;
+      animation: pulseMint 1.2s infinite;
+    }
+
+    @keyframes pulseMint {
+      0% { box-shadow: 0 0 0 0 rgba(180, 219, 201, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(180, 219, 201, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(180, 219, 201, 0); }
+    }
+
+    .complete-pill-btn {
+      background-color: var(--card-ivory);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .complete-pill-btn:active {
+      background-color: var(--mint-main);
+    }
+
+    .speak-drawer {
+      width: 100%;
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .speak-drawer.show {
+      display: flex;
+    }
+
+    /* Calendar Screen */
+    .cal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .nav-arrow {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .backup-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .calendar-card {
+      background-color: var(--card-white);
+      border-radius: 20px;
+      padding: 16px 12px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 16px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px 2px;
+      text-align: center;
+    }
+
+    .cal-cell {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-date-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-date-btn.other-month {
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    .cal-date-btn.completed {
+      background-color: var(--mint-main);
+      color: var(--mint-text);
+      font-weight: 700;
+    }
+
+    .cal-date-btn.weekend-completed {
+      background-color: var(--weekend-bg);
+      color: var(--weekend-text);
+      font-weight: 700;
+    }
+
+    .cal-date-btn.today-mark {
+      box-shadow: inset 0 0 0 2px #8FBFA9;
+    }
+
+    .review-all-btn {
+      width: 100%;
+      background-color: var(--card-white);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 51, 48, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: var(--bg-app);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: 0 12px 32px rgba(44, 51, 48, 0.16);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .review-block {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .review-block-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint-text);
+      background: var(--mint-soft);
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2C3330;
+      color: #FAF8F2;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="app-title" onclick="goScreen('home')">오늘, 영어</div>
+      <div class="header-actions">
+        <button class="icon-pill-btn" id="nav-home-btn" onclick="goScreen('home')">홈</button>
+        <button class="icon-pill-btn" id="nav-cal-btn" onclick="goScreen('calendar')">캘린더</button>
+        <button class="icon-pill-btn" onclick="openApiModal()">🔑 키 설정</button>
+      </div>
+    </header>
+
+    <!-- 1. HOME SCREEN -->
+    <section class="screen active" id="screen-home">
+      <div class="week-section">
+        <div class="section-label">이번 주 기록</div>
+        <div class="week-row" id="week-row"></div>
+      </div>
+
+      <div id="weekend-banner-wrap"></div>
+
+      <div class="topic-card">
+        <span class="sky-pill">오늘의 주제</span>
+        <h2 class="topic-title-ko" id="home-topic-ko">자연 속에서 보내는 시간이<br>스트레스를 줄인다.</h2>
+        <p class="topic-sub-en" id="home-topic-en">Spending time in nature reduces stress.</p>
+      </div>
+
+      <div class="change-topic-wrap">
+        <button class="change-topic-btn" id="change-topic-btn" onclick="changeTopic()">
+          주제 바꾸기 ↻
+        </button>
+      </div>
+
+      <button class="primary-cta" id="start-btn" onclick="startLearning()">시작하기</button>
+    </section>
+
+    <!-- 2. CALENDAR SCREEN -->
+    <section class="screen" id="screen-calendar">
+      <div class="cal-top-bar">
+        <div class="cal-month-nav">
+          <button class="nav-arrow" onclick="shiftMonth(-1)">‹</button>
+          <span id="cal-month-label">2026년 12월</span>
+          <button class="nav-arrow" onclick="shiftMonth(1)">›</button>
+        </div>
+        <div class="backup-group">
+          <button class="mini-btn" onclick="exportBackup()">백업</button>
+          <button class="mini-btn" onclick="document.getElementById('backup-file-input').click()">복원</button>
+          <input type="file" id="backup-file-input" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+      </div>
+
+      <div class="calendar-card">
+        <div class="cal-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <button class="review-all-btn" onclick="openAllHistoryModal()">
+        <span>지나간 기록 복습하기</span>
+        <span style="color: var(--text-sub); font-size: 13px;" id="total-records-count">0일 기록 ›</span>
+      </button>
+    </section>
+
+    <!-- 3. READING SCREEN -->
+    <section class="screen" id="screen-reading">
+      <div class="stepper">
+        <span class="step-item active" onclick="goScreen('reading')">① 읽기</span>
+        <span class="step-line">—</span>
+        <span class="step-item" onclick="goScreen('writing')">② 쓰기</span>
+        <span class="step-line">—</span>
+        <span class="step-item" onclick="goScreen('speaking')">③ 말하기</span>
+      </div>
+
+      <div class="level-tabs">
+        <button class="level-tab active" data-level="original" onclick="setReadingLevel('original')">원문</button>
+        <button class="level-tab" data-level="core" onclick="setReadingLevel('core')">핵심 요약</button>
+        <button class="level-tab" data-level="easy" onclick="setReadingLevel('easy')">쉬운 요약</button>
+      </div>
+
+      <div class="reading-card">
+        <div class="reading-hint">
+          <span>단어를 누르면 뜻을 바로 볼 수 있어요</span>
+          <span id="reading-level-badge">원문</span>
+        </div>
+        <div class="reading-text" id="reading-text-container"></div>
+
+        <div class="word-popup" id="word-popup">
+          <div>
+            <strong id="popup-word" style="color: var(--mint-text);"></strong>
+            <span id="popup-meaning" style="margin-left: 6px; color: var(--text-main);"></span>
+          </div>
+          <button class="mini-btn" onclick="speakText(document.getElementById('popup-word').textContent, 0.9)">🔊</button>
+        </div>
+
+        <div class="translation-box" id="translation-box"></div>
+      </div>
+
+      <div class="audio-toolbar">
+        <div class="speed-group">
+          <button class="speed-btn" id="speed-08" onclick="setPlaybackRate(0.8)">0.8x</button>
+          <button class="play-btn" id="audio-play-btn" onclick="toggleReadAudio()">▶ 듣기</button>
+          <button class="speed-btn active" id="speed-10" onclick="setPlaybackRate(1.0)">1.0x</button>
+        </div>
+        <div class="toggle-wrap" onclick="toggleTranslation()">
+          <span>해석 보기</span>
+          <div class="toggle-switch" id="trans-toggle">
+            <div class="toggle-knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="primary-cta" onclick="goScreen('writing')">쓰기로 넘어가기 →</button>
+    </section>
+
+    <!-- 4. WRITING SCREEN -->
+    <section class="screen" id="screen-writing">
+      <div class="stepper">
+        <span class="step-item" onclick="goScreen('reading')">① 읽기</span>
+        <span class="step-line">—</span>
+        <span class="step-item active" onclick="goScreen('writing')">② 쓰기</span>
+        <span class="step-line">—</span>
+        <span class="step-item" onclick="goScreen('speaking')">③ 말하기</span>
+      </div>
+
+      <div class="question-box">
+        <div class="question-main">
+          <div class="question-tag">오늘의 질문</div>
+          <div class="question-text" id="writing-question-ko">스트레스를 풀기 위해 주로 무엇을 하나요?</div>
+        </div>
+        <div class="ref-toggle-bar" onclick="toggleRefDrawer()">
+          본문 · 핵심 표현 보기 <span id="ref-arrow">▼</span>
+        </div>
+        <div class="ref-drawer" id="ref-drawer">
+          <div style="font-weight:700; margin-bottom:6px; color:var(--sky-text);">핵심 표현</div>
+          <div id="ref-expressions" style="margin-bottom:10px;"></div>
+          <div style="font-weight:700; margin-bottom:4px; color:var(--sky-text);">읽기 지문 요약</div>
+          <div id="ref-passage" style="color:var(--text-sub);"></div>
+        </div>
+      </div>
+
+      <div class="writing-input-card">
+        <textarea
+          class="writing-textarea"
+          id="writing-textarea"
+          placeholder="자유롭게 영어로 적어보세요 (한 줄이어도 괜찮아요)"
+          oninput="saveDraftState()"
+        ></textarea>
+        <div class="writing-actions-row">
+          <button class="secondary-pill-btn" id="check-writing-btn" onclick="submitWritingForFeedback()">
+            자연스러운 표현 보기 ✨
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback-card" id="writing-feedback-card" style="display:none;">
+        <div class="feedback-title">💡 더 자연스러운 표현</div>
+        <div class="feedback-body" id="feedback-better-en"></div>
+        <div class="feedback-note" id="feedback-note-ko"></div>
+
+        <div class="inline-ask-box">
+          <input
+            type="text"
+            class="inline-ask-input"
+            id="writing-ask-input"
+            placeholder="💬 궁금한 표현이나 문법 물어보기..."
+            onkeydown="if(event.key==='Enter') askWritingQuestion()"
+          />
+          <button class="inline-ask-send" onclick="askWritingQuestion()">질문</button>
+        </div>
+        <div class="qa-thread" id="writing-qa-thread"></div>
+      </div>
+
+      <button class="primary-cta" onclick="goScreen('speaking')">말하기로 넘어가기 →</button>
+    </section>
+
+    <!-- 5. SPEAKING SCREEN -->
+    <section class="screen" id="screen-speaking">
+      <div class="stepper">
+        <span class="step-item" onclick="goScreen('reading')">① 읽기</span>
+        <span class="step-line">—</span>
+        <span class="step-item" onclick="goScreen('writing')">② 쓰기</span>
+        <span class="step-line">—</span>
+        <span class="step-item active" onclick="goScreen('speaking')">③ 말하기</span>
+      </div>
+
+      <div class="chat-area" id="chat-area"></div>
+
+      <div class="speak-drawer" id="speak-type-drawer">
+        <div style="font-size:12.5px; font-weight:700; color:var(--mint-text);">영어로 직접 입력해서 대화하기</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" class="inline-ask-input" id="speak-text-input" placeholder="영어로 대답을 적어보세요..." onkeydown="if(event.key==='Enter') sendSpokenText()" />
+          <button class="inline-ask-send" onclick="sendSpokenText()">전송</button>
+        </div>
+      </div>
+
+      <div class="speak-drawer" id="speak-ask-drawer">
+        <div style="font-size:12.5px; font-weight:700; color:var(--sky-text);">막히는 표현 바로 물어보기 (한글 질문 가능)</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" class="inline-ask-input" id="speak-ask-input" placeholder="예: '조용한 공원을 산책하다'는 영어로 뭐예요?" onkeydown="if(event.key==='Enter') askSpeakingHelp()" />
+          <button class="secondary-pill-btn" style="padding:6px 12px; font-size:12px;" onclick="askSpeakingHelp()">물어보기</button>
+        </div>
+        <div id="speak-ask-result" style="font-size:13px; color:var(--text-main); line-height:1.5; display:none;"></div>
+      </div>
+
+      <div class="speaking-controls">
+        <div class="mic-row">
+          <button class="side-circle-btn btn-type-speak" onclick="toggleSpeakDrawer('type')" title="키보드로 말하기">
+            <span>⌨️</span>
+            <span>입력</span>
+          </button>
+
+          <button class="mic-main-btn" id="mic-btn" onclick="toggleMicRecording()">
+            <span style="font-size:20px;">🎙️</span>
+            <span id="mic-label">눌러서 말하기</span>
+          </button>
+
+          <button class="side-circle-btn btn-ask-speak" onclick="toggleSpeakDrawer('ask')">
+            <span>💬</span>
+            <span>질문하기</span>
+          </button>
+        </div>
+
+        <button class="complete-pill-btn" onclick="completeTodayLesson()">오늘 학습 완료</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- API KEY MODAL -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">🔑 내 Gemini API 키 설정</div>
+        <button class="close-btn" onclick="closeModal('api-modal')">×</button>
+      </div>
+      <p style="font-size:13.5px; color:var(--text-sub); line-height:1.55; margin-top:0;">
+        입력하신 키는 <strong>이 스마트폰 브라우저 내부에만 저장</strong>되며 외부로 공유되지 않습니다.
+      </p>
+      <input type="password" class="field-input" id="api-key-input" placeholder="AIzaSy... 로 시작하는 API 키 붙여넣기" />
+      <div style="display:flex; gap:8px;">
+        <button class="primary-cta" style="height:46px; font-size:15px;" onclick="saveApiKey()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAST RECORD DETAIL MODAL -->
+  <div class="modal-backdrop" id="record-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="record-modal-title">학습 기록</div>
+        <button class="close-btn" onclick="closeModal('record-modal')">×</button>
+      </div>
+      <div id="record-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ALL HISTORY MODAL -->
+  <div class="modal-backdrop" id="history-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">지나간 기록 복습하기</div>
+        <button class="close-btn" onclick="closeModal('history-modal')">×</button>
+      </div>
+      <div id="history-list-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================
+       1. CURATED TOPICS & LOCAL DICTIONARY
+    ========================================================= */
+    const BUILTIN_TOPICS = [
+      {
+        id: 'nature-stress',
+        titleKo: '자연 속에서 보내는 시간이 스트레스를 줄인다.',
+        titleEn: 'Spending time in nature reduces stress.',
+        original:
+          'Scientists found that spending time in nature helps reduce stress. Even a short walk in a park can improve your mood and clear your mind. When we look at trees, listen to birds, or feel a gentle breeze, our heart rate slows down naturally. Unlike busy city streets filled with screens and noise, green spaces allow our brains to rest without effort. Researchers suggest that twenty minutes outdoors a few times a week is enough to feel calmer and more focused.',
+        core:
+          'Spending time in nature helps reduce stress. Even a short walk in a park can improve your mood. Looking at trees and listening to birds naturally slows down your heart rate. Green spaces let your brain rest from city noise. Just twenty minutes outside a few times a week makes you feel calmer.',
+        easy:
+          'Time in nature reduces stress. A short walk in a park makes you feel good. Trees and birds help your body relax. Green places give your mind a quiet rest. Twenty minutes outside is very helpful.',
+        translationKo:
+          '과학자들은 자연 속에서 시간을 보내는 것이 스트레스를 줄이는 데 도움이 된다는 사실을 발견했습니다. 공원에서 짧게 산책하는 것만으로도 기분이 나아지고 머리가 맑아질 수 있습니다. 나무를 바라보고, 새소리를 듣고, 부드러운 산들바람을 느끼면 심장 박동이 자연스럽게 느려집니다. 화면과 소음으로 가득한 복잡한 도심 거리와 달리, 녹지 공간은 우리 뇌가 애쓰지 않고도 쉴 수 있게 해줍니다. 연구진들은 일주일에 몇 번, 야외에서 20분 정도만 보내도 한결 차분해지고 집중력이 높아진다고 말합니다.',
+        questionKo: '스트레스를 풀기 위해 주로 무엇을 하나요?',
+        expressions: [
+          { en: 'reduce stress', ko: '스트레스를 줄이다' },
+          { en: 'clear my mind', ko: '머리를 맑게 하다' },
+          { en: 'go for a short walk', ko: '짧게 산책하러 가다' },
+          { en: 'feel calmer', ko: '한결 차분해지다' }
+        ],
+        speakingStarter: 'What kind of park do you like to visit?'
+      },
+      {
+        id: 'morning-routine',
+        titleKo: '아침의 조용한 10분이 하루의 여유를 만든다.',
+        titleEn: 'Ten quiet minutes in the morning create calm for the whole day.',
+        original:
+          'How you spend the first ten minutes after waking up often shapes the rest of your day. Instead of checking messages immediately, sitting quietly with a warm cup of tea or stretching by the window helps your mind wake up gently. People who protect a small, unhurried morning moment report feeling less rushed at work. It does not require waking up hours earlier; simply delaying phone notifications gives you space to breathe before the day begins.',
+        core:
+          'The first ten minutes of your morning shape your whole day. Sitting quietly with tea or stretching helps you wake up gently. People who keep a slow morning moment feel less rushed. You do not need to wake up very early; just check your phone a little later.',
+        easy:
+          'The first ten minutes in the morning are important. Drink warm tea or stretch slowly. Do not check your phone right away. A quiet start helps you feel calm all day.',
+        translationKo:
+          '잠에서 깬 직후 처음 10분을 어떻게 보내느냐가 하루 전체의 분위기를 결정하는 경우가 많습니다. 눈뜨자마자 메시지를 확인하는 대신, 따뜻한 차 한 잔과 함께 조용히 앉아 있거나 창가에서 스트레칭을 하면 마음이 부드럽게 깨어납니다. 서두르지 않는 짧은 아침 시간을 지키는 사람들은 일할 때도 조급함을 덜 느낀다고 합니다. 몇 시간씩 일찍 일어날 필요는 없으며, 스마트폰 알림 확인을 조금만 미루어도 하루가 시작되기 전 숨 고를 여유가 생깁니다.',
+        questionKo: '아침에 일어나서 가장 먼저 하는 일은 무엇인가요?',
+        expressions: [
+          { en: 'wake up gently', ko: '부드럽게 잠에서 깨다' },
+          { en: 'feel less rushed', ko: '조급함을 덜 느끼다' },
+          { en: 'space to breathe', ko: '숨 고를 여유' },
+          { en: 'a warm cup of tea', ko: '따뜻한 차 한 잔' }
+        ],
+        speakingStarter: 'What is the first thing you usually do after waking up?'
+      },
+      {
+        id: 'walking-without-earphones',
+        titleKo: '이어폰 없이 걸으면 주변의 작은 소리들이 들린다.',
+        titleEn: 'Walking without earphones lets you notice small everyday sounds.',
+        original:
+          'Many of us wear earphones every time we step outside, filling every quiet moment with podcasts or music. However, taking a walk without audio can feel surprisingly refreshing. You begin to notice the crunch of leaves under your shoes, distant laughter, and the rhythm of your own footsteps. Giving your ears a break from constant stimulation helps your thoughts settle naturally and connects you to the neighborhood around you.',
+        core:
+          'We often wear earphones whenever we go outside. Walking without music or podcasts can feel surprisingly refreshing. You start noticing footsteps, leaves, and quiet street sounds. Giving your ears a break helps your thoughts settle naturally.',
+        easy:
+          'Many people wear earphones outside every day. Try walking without music sometimes. You can hear wind, leaves, and your footsteps. A quiet walk helps your mind relax.',
+        translationKo:
+          '우리 중 많은 사람이 밖에 나갈 때마다 이어폰을 끼고 조용한 순간마다 팟캐스트나 음악을 채워 넣습니다. 하지만 아무 소리도 듣지 않고 산책해 보면 의외로 상쾌한 기분이 듭니다. 발밑에서 바스락거리는 나뭇잎 소리, 멀리서 들리는 웃음소리, 그리고 내 발걸음의 리듬이 들리기 시작합니다. 끊임없는 자극으로부터 귀를 쉬게 해주면 생각이 자연스럽게 가라앉고 주변 동네의 풍경과도 한층 가까워집니다.',
+        questionKo: '산책하거나 이동할 때 주로 음악을 듣는 편인가요?',
+        expressions: [
+          { en: 'step outside', ko: '밖으로 나가다' },
+          { en: 'surprisingly refreshing', ko: '의외로 상쾌한' },
+          { en: 'give my ears a break', ko: '귀를 쉬게 해주다' },
+          { en: 'thoughts settle', ko: '생각이 가라앉다' }
+        ],
+        speakingStarter: 'Do you usually listen to music when you go for a walk?'
+      },
+      {
+        id: 'small-gratitude',
+        titleKo: '하루 끝 한 줄 감사가 수면의 질을 높인다.',
+        titleEn: 'Writing down one small gratitude before bed improves sleep.',
+        original:
+          'Before going to sleep, our minds tend to replay unfinished tasks or small worries from the day. Writing down just one good thing that happened—such as a delicious lunch, a kind message, or sunny weather—gently shifts your focus. Psychologists note that this simple habit lowers evening anxiety and prepares the body for deeper rest. Keep a small notebook beside your bed so it feels effortless rather than like homework.',
+        core:
+          'At night, our minds often replay worries from the day. Writing down one good moment shifts your focus gently. This simple habit lowers anxiety and helps you sleep better. Keeping a notebook by your bed makes it easy and effortless.',
+        easy:
+          'Before bed, we often think about worries. Write down one good thing from today. It can be good food or nice weather. This small habit helps you sleep well.',
+        translationKo:
+          '잠자리에 들기 전 우리 마음은 그날 끝내지 못한 일이나 사소한 걱정을 자꾸 떠올리곤 합니다. 맛있었던 점심, 다정한 메시지, 맑았던 날씨처럼 오늘 있었던 좋은 일 딱 한 가지만 적어보면 시선이 부드럽게 바뀝니다. 심리학자들은 이 간단한 습관이 밤의 불안감을 낮추고 몸이 깊은 휴식을 준비하도록 돕는다고 말합니다. 숙제처럼 느껴지지 않도록 침대 옆에 작은 공책을 두어 가볍게 적어보세요.',
+        questionKo: '오늘 하루 중 작지만 기분 좋았던 순간이 있다면 무엇인가요?',
+        expressions: [
+          { en: 'shift my focus', ko: '시선(집중)을 바꾸다' },
+          { en: 'simple habit', ko: '간단한 습관' },
+          { en: 'deeper rest', ko: '더 깊은 휴식' },
+          { en: 'feel effortless', ko: '부담 없이 쉽게 느껴지다' }
+        ],
+        speakingStarter: 'What was one small thing that made you smile today?'
+      },
+      {
+        id: 'slow-hobby',
+        titleKo: '잘하지 않아도 괜찮은 취미가 마음을 지켜준다.',
+        titleEn: 'Having a hobby you do not need to be good at protects your mind.',
+        original:
+          'In daily life, almost everything we do is measured by speed, results, or efficiency. That is why having a hobby with zero pressure to improve can be deeply healing. Whether you enjoy sketching clumsily, baking simple bread, or watering balcony plants, doing something purely for fun restores your energy. You do not need to share it online or turn it into a skill—enjoying the process is more than enough.',
+        core:
+          'Daily life often measures everything by results and speed. Having a hobby with no pressure to be good is deeply healing. Sketching, baking, or caring for plants purely for fun restores your energy. Simply enjoying the process is enough.',
+        easy:
+          'Work and daily life often focus on results. A hobby just for fun helps you rest. You can draw, bake, or grow plants slowly. You do not have to be perfect.',
+        translationKo:
+          '일상에서 우리가 하는 거의 모든 일은 속도나 결과, 효율성으로 평가받습니다. 그렇기 때문에 잘해야 한다는 부담이 전혀 없는 취미를 갖는 것이 큰 치유가 됩니다. 서툴게 그림을 그리든, 간단한 빵을 굽든, 베란다 화분에 물을 주든 순수하게 즐거움을 위해 무언가를 하면 에너지가 회복됩니다. 온라인에 올리거나 특별한 기술로 키울 필요 없이 그 과정을 즐기는 것만으로도 충분합니다.',
+        questionKo: '결과에 신경 쓰지 않고 편하게 즐기는 취미가 있나요?',
+        expressions: [
+          { en: 'zero pressure', ko: '부담이 전혀 없는' },
+          { en: 'purely for fun', ko: '순수하게 즐거움을 위해' },
+          { en: 'restore my energy', ko: '에너지를 회복하다' },
+          { en: 'enjoy the process', ko: '과정을 즐기다' }
+        ],
+        speakingStarter: 'What do you enjoy doing just for fun in your free time?'
+      }
+    ];
+
+    const LOCAL_DICT = {
+      scientists: '과학자들', found: '발견했다', spending: '보내는 것', nature: '자연',
+      helps: '도움이 된다', reduce: '줄이다, 낮추다', stress: '스트레스', short: '짧은',
+      walk: '산책, 걷기', park: '공원', improve: '향상시키다, 나아지게 하다', mood: '기분',
+      clear: '맑게 하다', mind: '마음, 머리', trees: '나무들', listen: '듣다',
+      birds: '새들', gentle: '부드러운', breeze: '산들바람', heart: '심장',
+      rate: '속도, 박동', slows: '느려지다', naturally: '자연스럽게', busy: '바쁜, 복잡한',
+      streets: '거리들', filled: '가득 찬', noise: '소음', green: '녹색의, 푸른',
+      spaces: '공간들', allow: '허용하다, ~하게 해주다', rest: '쉬다, 휴식', effort: '노력, 애씀',
+      researchers: '연구진들', suggest: '제안하다, 말하다', outdoors: '야외에서',
+      enough: '충분한', calmer: '더 차분한', focused: '집중하는', shapes: '형성하다, 만들다',
+      instead: '대신에', immediately: '즉시', quietly: '조용히', stretching: '스트레칭',
+      unhurried: '서두르지 않는', rushed: '조급한, 서두르는', notifications: '알림',
+      refreshing: '상쾌한', notice: '알아차리다', crunch: '바스락거리는 소리',
+      footsteps: '발걸음', stimulation: '자극', settle: '가라앉다', neighborhood: '동네, 이웃',
+      unfinished: '끝내지 못한', worries: '걱정들', shifts: '바꾸다, 이동하다',
+      focus: '초점, 집중', psychologists: '심리학자들', habit: '습관', anxiety: '불안감',
+      effortless: '부담 없는, 수월한', measured: '측정되는', efficiency: '효율성',
+      healing: '치유가 되는', clumsily: '서툴게', purely: '순수하게', restores: '회복시키다',
+      process: '과정'
+    };
+
+    /* =========================================================
+       2. STATE MANAGEMENT (localStorage)
+    ========================================================= */
+    const STORAGE_KEYS = {
+      API_KEY: 'today_english_api_key',
+      RECORDS: 'today_english_records',
+      DRAFT: 'today_english_draft'
+    };
+
+    let state = {
+      currentScreen: 'home',
+      topicIndex: 0,
+      topic: BUILTIN_TOPICS[0],
+      readingLevel: 'original',
+      showTranslation: false,
+      playbackRate: 1.0,
+      writingText: '',
+      writingFeedback: null,
+      writingQA: [],
+      chatMessages: [],
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth()
+    };
+
+    function getTodayStr() {
+      const d = new Date();
+      return formatDateStr(d);
+    }
+
+    function formatDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.RECORDS) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+    }
+
+    function saveDraftState() {
+      state.writingText = document.getElementById('writing-textarea').value;
+      const draft = {
+        date: getTodayStr(),
+        topicIndex: state.topicIndex,
+        topic: state.topic,
+        readingLevel: state.readingLevel,
+        writingText: state.writingText,
+        writingFeedback: state.writingFeedback,
+        writingQA: state.writingQA,
+        chatMessages: state.chatMessages
+      };
+      localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+    }
+
+    function loadDraftState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+        if (!raw) {
+          initDefaultChat();
+          return;
+        }
+        const draft = JSON.parse(raw);
+        state.topicIndex = draft.topicIndex || 0;
+        state.topic = draft.topic || BUILTIN_TOPICS[0];
+        state.readingLevel = draft.readingLevel || 'original';
+        state.writingText = draft.writingText || '';
+        state.writingFeedback = draft.writingFeedback || null;
+        state.writingQA = draft.writingQA || [];
+        state.chatMessages = Array.isArray(draft.chatMessages) && draft.chatMessages.length
+          ? draft.chatMessages
+          : [{ role: 'ai', text: state.topic.speakingStarter }];
+      } catch {
+        initDefaultChat();
+      }
+    }
+
+    function initDefaultChat() {
+      state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
+    }
+
+    /* =========================================================
+       3. NAVIGATION & UI RENDERING
+    ========================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function goScreen(name) {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      state.currentScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${name}`).classList.add('active');
+
+      document.getElementById('nav-home-btn').classList.toggle('active-nav', name === 'home');
+      document.getElementById('nav-cal-btn').classList.toggle('active-nav', name === 'calendar');
+
+      if (name === 'home') renderHome();
+      if (name === 'calendar') renderCalendar();
+      if (name === 'reading') renderReading();
+      if (name === 'writing') renderWriting();
+      if (name === 'speaking') renderSpeaking();
+    }
+
+    function renderHome() {
+      const records = loadRecords();
+      const today = new Date();
+      const todayStr = getTodayStr();
+      const dayOfWeek = today.getDay(); // 0=Sun..6=Sat
+      const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+
+      const labels = ['월', '화', '수', '목', '금', '토', '일'];
+      const weekRow = document.getElementById('week-row');
+      weekRow.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + mondayOffset + i);
+        const ds = formatDateStr(d);
+        const isDone = Boolean(records[ds]);
+        const isWeekend = i >= 5;
+        const isToday = ds === todayStr;
+
+        const item = document.createElement('div');
+        item.className = 'week-day-item';
+        const circle = document.createElement('div');
+        circle.className = 'day-circle';
+        if (isDone) {
+          circle.classList.add(isWeekend ? 'weekend-done' : 'done');
+          circle.textContent = '✓';
+        }
+        if (isToday) circle.classList.add('today-mark');
+
+        const name = document.createElement('span');
+        name.className = 'day-name';
+        name.textContent = labels[i];
+
+        item.appendChild(circle);
+        item.appendChild(name);
+        weekRow.appendChild(item);
+      }
+
+      // Weekend special rule check
+      const bannerWrap = document.getElementById('weekend-banner-wrap');
+      bannerWrap.innerHTML = '';
+      if (dayOfWeek === 6 || dayOfWeek === 0) {
+        const sat = new Date(today);
+        sat.setDate(today.getDate() + (dayOfWeek === 0 ? -1 : 0));
+        const satDone = Boolean(records[formatDateStr(sat)]);
+
+        const banner = document.createElement('div');
+        banner.className = 'weekend-banner';
+        if (dayOfWeek === 0 && satDone) {
+          banner.textContent = '🎉 주말 이틀 연속 출석! 오늘 일요일은 가벼운 보너스 수다도 열려 있어요.';
+        } else {
+          banner.textContent = '🌿 주말 복습 모드: 이번 주 배운 표현들을 가볍게 되짚어 보세요.';
+        }
+        bannerWrap.appendChild(banner);
+      }
+
+      document.getElementById('home-topic-ko').innerHTML = state.topic.titleKo.replace(/\n/g, '<br>');
+      document.getElementById('home-topic-en').textContent = state.topic.titleEn;
+
+      const hasProgress = Boolean(state.writingText.trim() || state.chatMessages.length > 1);
+      document.getElementById('start-btn').textContent = hasProgress ? '이어서 시작하기' : '시작하기';
+    }
+
+    async function changeTopic() {
+      const btn = document.getElementById('change-topic-btn');
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+
+      // Cycle through built-in topics immediately if no API key, or fetch fresh AI topic when key exists
+      if (!apiKey) {
+        state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
+        state.topic = BUILTIN_TOPICS[state.topicIndex];
+        resetSessionForNewTopic();
+        renderHome();
+        showToast('새로운 주제로 바뀌었어요');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '새 주제 불러오는 중...';
+      try {
+        const prompt = `Create 1 calm, everyday-life English learning topic (about daily habits, health, culture, nature, psychology, or warm lifestyle—no politics or distressing news).
+Return ONLY valid JSON with these exact keys:
+{
+  "titleKo": "한 줄 한국어 주제 제목 (예: 아침의 조용한 10분이 하루의 여유를 만든다.)",
+  "titleEn": "Short English subtitle",
+  "original": "8 to 10 natural, well-written English sentences suitable for intermediate learners",
+  "core": "5 to 6 concise English summary sentences",
+  "easy": "4 to 5 simple, beginner-friendly English sentences",
+  "translationKo": "Natural Korean translation of the original text",
+  "questionKo": "One warm Korean writing prompt question related to the topic",
+  "expressions": [{"en": "expression 1", "ko": "뜻 1"}, {"en": "expression 2", "ko": "뜻 2"}, {"en": "expression 3", "ko": "뜻 3"}, {"en": "expression 4", "ko": "뜻 4"}],
+  "speakingStarter": "One friendly, open-ended English conversation starter question"
+}`;
+        const raw = await callGemini(prompt, 'You are an encouraging English teacher creating daily bite-sized lessons. Output pure JSON only.');
+        const cleaned = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (parsed && parsed.titleKo && parsed.original) {
+          state.topic = { id: 'ai-' + Date.now(), ...parsed };
+          resetSessionForNewTopic();
+          renderHome();
+          showToast('오늘의 새 주제를 가져왔어요!');
+        } else {
+          throw new Error('Invalid format');
+        }
+      } catch (e) {
+        state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
+        state.topic = BUILTIN_TOPICS[state.topicIndex];
+        resetSessionForNewTopic();
+        renderHome();
+        showToast('추천 주제로 변경했어요');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '주제 바꾸기 ↻';
+      }
+    }
+
+    function resetSessionForNewTopic() {
+      state.readingLevel = 'original';
+      state.writingText = '';
+      state.writingFeedback = null;
+      state.writingQA = [];
+      state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
+      saveDraftState();
+    }
+
+    function startLearning() {
+      goScreen('reading');
+    }
+
+    /* =========================================================
+       4. READING SCREEN (Levels, Word Tap, TTS, Translation)
+    ========================================================= */
+    function setReadingLevel(level) {
+      state.readingLevel = level;
+      saveDraftState();
+      renderReading();
+    }
+
+    function renderReading() {
+      document.querySelectorAll('.level-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.level === state.readingLevel);
+      });
+
+      const badgeMap = { original: '원문', core: '핵심 요약', easy: '쉬운 요약' };
+      document.getElementById('reading-level-badge').textContent = badgeMap[state.readingLevel];
+
+      const text = state.topic[state.readingLevel] || state.topic.original;
+      const container = document.getElementById('reading-text-container');
+      container.innerHTML = '';
+
+      // Tokenize words cleanly while preserving punctuation and spaces
+      const tokens = text.split(/(\s+)/);
+      tokens.forEach(tok => {
+        if (/^\s+$/.test(tok)) {
+          container.appendChild(document.createTextNode(tok));
+          return;
+        }
+        const match = tok.match(/^([A-Za-z'-]+)(.*)$/);
+        if (match) {
+          const span = document.createElement('span');
+          span.className = 'word-span';
+          span.textContent = match[1];
+          span.onclick = () => lookupWord(match[1], span);
+          container.appendChild(span);
+          if (match[2]) container.appendChild(document.createTextNode(match[2]));
+        } else {
+          container.appendChild(document.createTextNode(tok));
+        }
+      });
+
+      const transBox = document.getElementById('translation-box');
+      transBox.textContent = state.topic.translationKo;
+      transBox.classList.toggle('show', state.showTranslation);
+      document.getElementById('trans-toggle').classList.toggle('on', state.showTranslation);
+      document.getElementById('word-popup').classList.remove('show');
+    }
+
+    async function lookupWord(word, spanEl) {
+      document.querySelectorAll('.word-span.selected').forEach(s => s.classList.remove('selected'));
+      spanEl.classList.add('selected');
+
+      const popup = document.getElementById('word-popup');
+      const wordEl = document.getElementById('popup-word');
+      const meanEl = document.getElementById('popup-meaning');
+
+      wordEl.textContent = word;
+      popup.classList.add('show');
+
+      const lower = word.toLowerCase();
+      if (LOCAL_DICT[lower]) {
+        meanEl.textContent = `: ${LOCAL_DICT[lower]}`;
+        return;
+      }
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) {
+        meanEl.textContent = ': (상단 🔑 키 설정 후 모든 단어 자동 검색 가능)';
+        return;
+      }
+
+      meanEl.textContent = ': 뜻 찾는 중...';
+      try {
+        const res = await callGemini(
+          `Give only the concise Korean dictionary meaning (1 to 3 words) of the English word "${word}" in this context: "${state.topic.original}". No extra explanation.`,
+          'You are a concise English-Korean dictionary.'
+        );
+        meanEl.textContent = `: ${res.trim()}`;
+      } catch {
+        meanEl.textContent = ': 뜻을 불러오지 못했어요';
+      }
+    }
+
+    function toggleTranslation() {
+      state.showTranslation = !state.showTranslation;
+      document.getElementById('translation-box').classList.toggle('show', state.showTranslation);
+      document.getElementById('trans-toggle').classList.toggle('on', state.showTranslation);
+    }
+
+    function setPlaybackRate(rate) {
+      state.playbackRate = rate;
+      document.getElementById('speed-08').classList.toggle('active', rate === 0.8);
+      document.getElementById('speed-10').classList.toggle('active', rate === 1.0);
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        toggleReadAudio();
+      }
+    }
+
+    function toggleReadAudio() {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저에서는 음성 재생을 지원하지 않아요');
+        return;
+      }
+      const btn = document.getElementById('audio-play-btn');
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        btn.textContent = '▶ 듣기';
+        return;
+      }
+      const text = state.topic[state.readingLevel] || state.topic.original;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = state.playbackRate;
+      utter.onend = () => { btn.textContent = '▶ 듣기'; };
+      utter.onerror = () => { btn.textContent = '▶ 듣기'; };
+      btn.textContent = '⏸ 정지';
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakText(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    /* =========================================================
+       5. WRITING SCREEN (No limit, Feedback + Inline Q&A)
+    ========================================================= */
+    function renderWriting() {
+      document.getElementById('writing-question-ko').textContent = state.topic.questionKo;
+      document.getElementById('writing-textarea').value = state.writingText;
+
+      const exprWrap = document.getElementById('ref-expressions');
+      exprWrap.innerHTML = (state.topic.expressions || [])
+        .map(e => `<span class="expr-chip"><strong>${e.en}</strong> (${e.ko})</span>`)
+        .join('');
+      document.getElementById('ref-passage').textContent = state.topic.core || state.topic.original;
+
+      const fbCard = document.getElementById('writing-feedback-card');
+      if (state.writingFeedback) {
+        fbCard.style.display = 'block';
+        document.getElementById('feedback-better-en').textContent = state.writingFeedback.betterEn;
+        document.getElementById('feedback-note-ko').textContent = state.writingFeedback.noteKo;
+      } else {
+        fbCard.style.display = 'none';
+      }
+
+      renderWritingQA();
+    }
+
+    function toggleRefDrawer() {
+      const drawer = document.getElementById('ref-drawer');
+      const isOpen = drawer.classList.toggle('show');
+      document.getElementById('ref-arrow').textContent = isOpen ? '▲' : '▼';
+    }
+
+    async function submitWritingForFeedback() {
+      const text = document.getElementById('writing-textarea').value.trim();
+      if (!text) {
+        showToast('영어로 한 줄이라도 먼저 적어보세요!');
+        return;
+      }
+      state.writingText = text;
+      saveDraftState();
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) {
+        openApiModal();
+        showToast('첨삭을 받으려면 먼저 API 키를 저장해 주세요');
+        return;
+      }
+
+      const btn = document.getElementById('check-writing-btn');
+      btn.disabled = true;
+      btn.textContent = '다듬는 중...';
+
+      try {
+        const prompt = `Topic: ${state.topic.titleKo} (${state.topic.titleEn})
+Question: ${state.topic.questionKo}
+User's English writing: "${text}"
+
+Provide gentle, encouraging feedback and a more natural native-like version.
+Return ONLY valid JSON:
+{
+  "betterEn": "Natural, warm English version preserving the user's meaning",
+  "noteKo": "1~2 short, friendly Korean sentences explaining what makes the expression smoother"
+}`;
+        const raw = await callGemini(prompt, 'You are a supportive, warm Korean-English writing coach. Output pure JSON only.');
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        state.writingFeedback = {
+          betterEn: parsed.betterEn || text,
+          noteKo: parsed.noteKo || '의미가 아주 잘 전달되는 좋은 문장이에요!'
+        };
+        saveDraftState();
+        renderWriting();
+      } catch (e) {
+        showToast('첨삭을 불러오지 못했어요. API 키를 확인해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '자연스러운 표현 보기 ✨';
+      }
+    }
+
+    async function askWritingQuestion() {
+      const input = document.getElementById('writing-ask-input');
+      const q = input.value.trim();
+      if (!q) return;
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) {
+        openApiModal();
+        return;
+      }
+
+      input.value = '';
+      state.writingQA.push({ q, a: '답변 생각 중...' });
+      renderWritingQA();
+
+      try {
+        const prompt = `Context - User wrote: "${state.writingText}"
+Suggested expression: "${state.writingFeedback ? state.writingFeedback.betterEn : ''}"
+User's follow-up question: "${q}"
+Answer concisely and kindly in Korean (2-3 short sentences max) with clear English examples.`;
+        const ans = await callGemini(prompt, 'You are a helpful, friendly English tutor.');
+        state.writingQA[state.writingQA.length - 1].a = ans.trim();
+        saveDraftState();
+        renderWritingQA();
+      } catch {
+        state.writingQA[state.writingQA.length - 1].a = '답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.';
+        renderWritingQA();
+      }
+    }
+
+    function renderWritingQA() {
+      const thread = document.getElementById('writing-qa-thread');
+      thread.innerHTML = state.writingQA
+        .map(item => `
+          <div class="qa-item">
+            <div style="font-weight:700; color:var(--mint-text); margin-bottom:3px;">Q. ${escapeHtml(item.q)}</div>
+            <div style="color:var(--text-main);">${escapeHtml(item.a).replace(/\n/g, '<br>')}</div>
+          </div>
+        `)
+        .join('');
+    }
+
+    /* =========================================================
+       6. SPEAKING SCREEN (Voice/Text Chat, Inline Tips, Ask Help)
+    ========================================================= */
+    function renderSpeaking() {
+      const area = document.getElementById('chat-area');
+      area.innerHTML = '';
+
+      state.chatMessages.forEach(msg => {
+        const row = document.createElement('div');
+        row.className = `chat-row ${msg.role}`;
+
+        if (msg.role === 'ai') {
+          row.innerHTML = `
+            <div class="ai-bubble-wrap">
+              <div class="ai-badge">AI</div>
+              <div class="bubble-ai" onclick="speakText('${escapeAttr(msg.text)}', 0.95)">
+                ${escapeHtml(msg.text)} <span style="font-size:13px;">🔊</span>
+              </div>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="bubble-user">${escapeHtml(msg.text)}</div>
+            ${msg.tip ? `<div class="inline-tip-card">💡 ${escapeHtml(msg.tip)}</div>` : ''}
+          `;
+        }
+        area.appendChild(row);
+      });
+
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function toggleSpeakDrawer(which) {
+      const typeDrawer = document.getElementById('speak-type-drawer');
+      const askDrawer = document.getElementById('speak-ask-drawer');
+      if (which === 'type') {
+        askDrawer.classList.remove('show');
+        typeDrawer.classList.toggle('show');
+      } else {
+        typeDrawer.classList.remove('show');
+        askDrawer.classList.toggle('show');
+      }
+    }
+
+    let recognition = null;
+    let isListening = false;
+
+    function toggleMicRecording() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        toggleSpeakDrawer('type');
+        showToast('음성 인식이 지원되지 않는 브라우저라 입력창을 열었어요');
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('mic-btn');
+      const micLabel = document.getElementById('mic-label');
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('listening');
+        micLabel.textContent = '듣는 중...';
+      };
+
+      recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        if (transcript) {
+          handleUserSpeech(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        showToast('음성이 잘 들리지 않았어요. 다시 누르거나 입력해 보세요!');
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micLabel.textContent = '눌러서 말하기';
+      };
+
+      recognition.start();
+    }
+
+    function sendSpokenText() {
+      const input = document.getElementById('speak-text-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      document.getElementById('speak-type-drawer').classList.remove('show');
+      handleUserSpeech(text);
+    }
+
+    async function handleUserSpeech(userText) {
+      state.chatMessages.push({ role: 'user', text: userText, tip: '' });
+      saveDraftState();
+      renderSpeaking();
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) {
+        const fallbackReply = "That sounds wonderful! Could you tell me a little more about that?";
+        state.chatMessages.push({ role: 'ai', text: fallbackReply });
+        saveDraftState();
+        renderSpeaking();
+        speakText(fallbackReply, 0.95);
+        return;
+      }
+
+      try {
+        const historyText = state.chatMessages
+          .slice(-6)
+          .map(m => `${m.role === 'ai' ? 'AI' : 'User'}: ${m.text}`)
+          .join('\n');
+
+        const prompt = `Topic: ${state.topic.titleEn}
+Recent conversation:
+${historyText}
+
+Respond to the user's latest message warmly in 1-2 natural English sentences (ending with an easy follow-up question), AND provide a natural conversational phrasing tip for what the user just said (if their English was already great, give a natural native alternative).
+Return ONLY valid JSON:
+{
+  "tip": "Natural conversational English sentence (e.g., I like a quiet park with lots of trees.)",
+  "reply": "Warm, brief AI conversational response in English"
+}`;
+        const raw = await callGemini(prompt, 'You are a friendly English conversation partner. Output pure JSON only.');
+        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+        // Attach tip to the user's last message
+        for (let i = state.chatMessages.length - 1; i >= 0; i--) {
+          if (state.chatMessages[i].role === 'user') {
+            state.chatMessages[i].tip = parsed.tip || '';
+            break;
+          }
+        }
+        const aiReply = parsed.reply || 'That is really nice! How often do you do that?';
+        state.chatMessages.push({ role: 'ai', text: aiReply });
+        saveDraftState();
+        renderSpeaking();
+        speakText(aiReply, 0.95);
+      } catch {
+        const fallback = 'I see! What do you enjoy most about it?';
+        state.chatMessages.push({ role: 'ai', text: fallback });
+        saveDraftState();
+        renderSpeaking();
+      }
+    }
+
+    async function askSpeakingHelp() {
+      const input = document.getElementById('speak-ask-input');
+      const resBox = document.getElementById('speak-ask-result');
+      const q = input.value.trim();
+      if (!q) return;
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) {
+        openApiModal();
+        return;
+      }
+
+      resBox.style.display = 'block';
+      resBox.textContent = '표현 찾는 중...';
+
+      try {
+        const prompt = `The learner is practicing English conversation about "${state.topic.titleEn}" and asks: "${q}".
+Give 1~2 natural spoken English expressions they can use right now, with brief Korean explanation. Keep it short and easy to read.`;
+        const ans = await callGemini(prompt, 'You are a helpful spoken English coach.');
+        resBox.innerHTML = escapeHtml(ans.trim()).replace(/\n/g, '<br>');
+      } catch {
+        resBox.textContent = '답변을 가져오지 못했어요.';
+      }
+    }
+
+    function completeTodayLesson() {
+      const todayStr = getTodayStr();
+      const records = loadRecords();
+      records[todayStr] = {
+        date: todayStr,
+        topic: state.topic,
+        readingLevel: state.readingLevel,
+        writingText: state.writingText,
+        writingFeedback: state.writingFeedback,
+        writingQA: state.writingQA,
+        chatMessages: state.chatMessages,
+        completedAt: new Date().toISOString()
+      };
+      saveRecords(records);
+
+      // Prepare next topic automatically for tomorrow while keeping today's completion recorded
+      state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
+      state.topic = BUILTIN_TOPICS[state.topicIndex];
+      resetSessionForNewTopic();
+
+      showToast('🎉 오늘의 학습이 캘린더에 기록되었어요!');
+      goScreen('calendar');
+    }
+
+    /* =========================================================
+       7. CALENDAR, PAST REVIEW & BACKUP/RESTORE
+    ========================================================= */
+    function shiftMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) {
+        state.calMonth = 11;
+        state.calYear -= 1;
+      } else if (state.calMonth > 11) {
+        state.calMonth = 0;
+        state.calYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = state.calYear;
+      const month = state.calMonth;
+      document.getElementById('cal-month-label').textContent = `${year}년 ${month + 1}월`;
+
+      const records = loadRecords();
+      document.getElementById('total-records-count').textContent = `${Object.keys(records).length}일 기록 ›`;
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      const todayStr = getTodayStr();
+
+      // Previous month trailing dates
+      for (let i = firstDay - 1; i >= 0; i--) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        cell.innerHTML = `<button class="cal-date-btn other-month">${prevMonthDays - i}</button>`;
+        grid.appendChild(cell);
+      }
+
+      // Current month dates
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month, d);
+        const ds = formatDateStr(dateObj);
+        const dow = dateObj.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const rec = records[ds];
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+
+        const btn = document.createElement('button');
+        btn.className = 'cal-date-btn';
+        if (rec) {
+          btn.classList.add(isWeekend ? 'weekend-completed' : 'completed');
+          btn.textContent = isWeekend && d % 7 === 0 ? '복습' : String(d);
+          btn.onclick = () => openRecordDetailModal(ds);
+        } else {
+          btn.textContent = String(d);
+          btn.onclick = () => showToast(`${month + 1}월 ${d}일은 아직 기록이 없어요`);
+        }
+
+        if (ds === todayStr) btn.classList.add('today-mark');
+        cell.appendChild(btn);
+        grid.appendChild(cell);
+      }
+
+      // Next month leading dates to complete grid
+      const totalCells = firstDay + daysInMonth;
+      const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+      for (let n = 1; n <= remainder; n++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        cell.innerHTML = `<button class="cal-date-btn other-month">${n}</button>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function openRecordDetailModal(dateStr) {
+      const records = loadRecords();
+      const rec = records[dateStr];
+      if (!rec) return;
+
+      document.getElementById('record-modal-title').textContent = `📅 ${dateStr} 학습 기록`;
+      const body = document.getElementById('record-modal-body');
+
+      const chatHtml = (rec.chatMessages || [])
+        .map(m => `
+          <div style="margin-bottom:6px;">
+            <strong>${m.role === 'ai' ? 'AI' : '나'}:</strong> ${escapeHtml(m.text)}
+            ${m.tip ? `<div style="color:var(--mint-text); font-size:12.5px; margin-top:2px;">💡 ${escapeHtml(m.tip)}</div>` : ''}
+          </div>
+        `)
+        .join('');
+
+      const qaHtml = (rec.writingQA || [])
+        .map(q => `<div style="margin-top:6px; font-size:12.5px; color:var(--text-sub);"><strong>Q.</strong> ${escapeHtml(q.q)}<br><strong>A.</strong> ${escapeHtml(q.a)}</div>`)
+        .join('');
+
+      body.innerHTML = `
+        <div class="review-block">
+          <div class="review-block-label">오늘의 주제</div>
+          <div style="font-weight:700; font-size:15px;">${escapeHtml(rec.topic.titleKo)}</div>
+          <div style="color:var(--text-sub); font-size:12.5px; margin-top:2px;">${escapeHtml(rec.topic.titleEn)}</div>
+        </div>
+
+        <div class="review-block">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="review-block-label" style="margin:0;">① 읽기 지문</span>
+            <button class="mini-btn" onclick="speakText('${escapeAttr(rec.topic.original)}', 0.95)">▶ 다시 듣기</button>
+          </div>
+          <div>${escapeHtml(rec.topic.original)}</div>
+        </div>
+
+        <div class="review-block">
+          <div class="review-block-label">② 나의 영작 & 첨삭</div>
+          <div>${rec.writingText ? escapeHtml(rec.writingText) : '<span style="color:var(--text-muted)">작성한 문장이 없어요</span>'}</div>
+          ${rec.writingFeedback ? `
+            <div style="margin-top:8px; padding:8px 10px; background:var(--mint-soft); border-radius:10px;">
+              <strong style="color:var(--mint-text);">💡 더 자연스러운 표현</strong><br>
+              ${escapeHtml(rec.writingFeedback.betterEn)}
+            </div>
+          ` : ''}
+          ${qaHtml}
+        </div>
+
+        <div class="review-block">
+          <div class="review-block-label">③ 말하기 대화</div>
+          ${chatHtml}
+        </div>
+      `;
+
+      document.getElementById('record-modal').classList.add('show');
+    }
+
+    function openAllHistoryModal() {
+      const records = loadRecords();
+      const dates = Object.keys(records).sort().reverse();
+      const body = document.getElementById('history-list-body');
+
+      if (!dates.length) {
+        body.innerHTML = `<p style="font-size:14px; color:var(--text-sub); text-align:center; padding:20px 0;">아직 완료한 학습 기록이 없어요.<br>오늘 첫 학습을 완료해 보세요!</p>`;
+      } else {
+        body.innerHTML = dates
+          .map(ds => {
+            const r = records[ds];
+            return `
+              <div class="review-block" style="cursor:pointer;" onclick="closeModal('history-modal'); openRecordDetailModal('${ds}')">
+                <div style="font-size:12px; font-weight:700; color:var(--mint-text); margin-bottom:4px;">${ds}</div>
+                <div style="font-weight:700;">${escapeHtml(r.topic.titleKo)}</div>
+                <div style="font-size:12.5px; color:var(--text-sub); margin-top:2px;">${escapeHtml(r.topic.titleEn)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+      document.getElementById('history-modal').classList.add('show');
+    }
+
+    function exportBackup() {
+      const payload = {
+        app: '오늘, 영어',
+        exportedAt: new Date().toISOString(),
+        records: loadRecords(),
+        draft: JSON.parse(localStorage.getItem(STORAGE_KEYS.DRAFT) || 'null')
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `오늘영어_백업_${getTodayStr().replace(/-/g, '')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('학습 기록 백업 파일을 저장했어요');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.records) {
+            saveRecords(parsed.records);
+            renderCalendar();
+            renderHome();
+            showToast('백업 기록을 성공적으로 복원했어요!');
+          } else {
+            showToast('올바른 백업 파일이 아니에요');
+          }
+        } catch {
+          showToast('백업 파일을 읽지 못했어요');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* =========================================================
+       8. API KEY MODAL & GEMINI API HELPER
+    ========================================================= */
+    function openApiModal() {
+      document.getElementById('api-key-input').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+      document.getElementById('api-modal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('api-key-input').value.trim();
+      if (!val) {
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        closeModal('api-modal');
+        showToast('API 키를 비웠어요');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      closeModal('api-modal');
+      showToast('API 키가 안전하게 저장되었어요!');
+    }
+
+    async function callGemini(prompt, systemInstruction = '') {
+      const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+      if (!apiKey) throw new Error('NO_API_KEY');
+
+      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      let lastErr = null;
+
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const body = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          };
+          if (systemInstruction) {
+            body.systemInstruction = { parts: [{ text: systemInstruction }] };
+          }
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+
+          if (!res.ok) {
+            lastErr = await res.text();
+            continue;
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('GEMINI_FAILED');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+    }
+
+    /* =========================================================
+       9. INIT
+    ========================================================= */
+    loadDraftState();
+    renderHome();
+  </script>
+</body>
+</html>
