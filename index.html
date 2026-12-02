@@ -2414,7 +2414,11 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
     }
 
     /* =========================================================
-       8. API KEY MODAL & GEMINI API HELPER (AQ. & AIzaSy Dual Support)
+       8. API KEY MODAL & GEMINI API HELPER
+          - AI Studio는 이제 AQ. 키만 발급 (x-goog-api-key 헤더 사용)
+          - Vertex AI 폴백 제거 (결제 필요 403의 원인)
+          - 사용 가능한 모델을 서버에서 직접 조회
+          - 모든 시도의 에러를 모아서 표시
     ========================================================= */
     function openApiModal() {
       document.getElementById('api-key-input').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
@@ -2435,12 +2439,14 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
 
       if (!val) {
         localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        cachedModels = null;
         closeModal('api-modal');
         showToast('API 키를 비웠어요');
         return;
       }
 
       localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+      cachedModels = null; // 키가 바뀌면 모델 목록도 다시 조회
       btn.disabled = true;
       btn.textContent = '연결 확인 중...';
       statusBox.className = 'api-status-box ok';
@@ -2461,54 +2467,63 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
       }
     }
 
+    let cachedModels = null;
+
+    async function getAvailableModels(apiKey) {
+      if (cachedModels) return cachedModels;
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+        headers: { 'x-goog-api-key': apiKey }
+      });
+      if (!res.ok) {
+        throw new Error(`모델 목록 조회 실패 ${res.status}: ${(await res.text()).slice(0, 150)}`);
+      }
+      const data = await res.json();
+      const names = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace('models/', ''))
+        .filter(n => n.includes('flash') && !/image|tts|live|audio|embedding|thinking/.test(n));
+      // flash-lite는 뒤로, 최신 버전이 앞으로 오도록 정렬
+      names.sort((a, b) => (a.includes('lite') - b.includes('lite')) || b.localeCompare(a));
+      cachedModels = names.slice(0, 3);
+      return cachedModels;
+    }
+
     async function callGemini(prompt, systemInstruction = '') {
       const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
       if (!apiKey) throw new Error('NO_API_KEY');
 
-      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
-      const body = {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }]
-      };
+      const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
       if (systemInstruction) {
         body.systemInstruction = { parts: [{ text: systemInstruction }] };
       }
 
-      let lastErr = '';
+      const models = await getAvailableModels(apiKey);
+      if (!models.length) throw new Error('사용 가능한 flash 모델이 없어요');
 
+      const errors = [];
       for (const model of models) {
-        const endpoints = [
-          {
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }
-          },
-          {
-            url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            headers: { 'Content-Type': 'application/json' }
-          }
-        ];
-
-        for (const ep of endpoints) {
-          try {
-            const res = await fetch(ep.url, {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
               method: 'POST',
-              headers: ep.headers,
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
               body: JSON.stringify(body)
-            });
-
-            if (!res.ok) {
-              const errText = await res.text();
-              lastErr = `${res.status}: ${errText.slice(0, 140)}`;
-              continue;
             }
-            const data = await res.json();
-            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) return text;
-          } catch (err) {
-            lastErr = err.message || String(err);
+          );
+          if (!res.ok) {
+            errors.push(`${model} → ${res.status}: ${(await res.text()).slice(0, 120)}`);
+            continue;
           }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          errors.push(`${model} → 빈 응답`);
+        } catch (err) {
+          errors.push(`${model} → ${err.message || err}`);
         }
       }
-      throw new Error(lastErr || 'GEMINI_FAILED');
+      throw new Error(errors.join(' | '));
     }
 
     function escapeHtml(str) {
