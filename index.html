@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘, 영어" />
@@ -119,7 +119,7 @@
       display: none;
       flex: 1;
       flex-direction: column;
-      padding: 20px 20px 28px;
+      padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
       animation: fadeIn 0.2s ease;
     }
 
@@ -429,7 +429,15 @@
       border: 1px solid var(--border-soft);
       border-radius: 16px;
       padding: 10px 14px;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
+    }
+
+    .audio-silent-tip {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.4;
     }
 
     .speed-group {
@@ -524,11 +532,21 @@
       margin-bottom: 6px;
     }
 
-    .question-text {
+    .question-text-en {
       font-size: 17px;
       font-weight: 700;
       color: var(--text-main);
-      line-height: 1.4;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .question-text-ko {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sky-text);
+      opacity: 0.9;
+      line-height: 1.45;
+      margin-top: 6px;
       word-break: keep-all;
     }
 
@@ -613,6 +631,24 @@
       margin-bottom: 16px;
     }
 
+    .my-original-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(34, 70, 56, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-sub);
+    }
+
+    .my-original-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
     .feedback-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -627,14 +663,15 @@
       font-size: 15px;
       line-height: 1.6;
       color: var(--text-main);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .feedback-note {
       font-size: 13px;
       color: var(--text-sub);
-      line-height: 1.5;
+      line-height: 1.55;
       margin-bottom: 12px;
+      word-break: keep-all;
     }
 
     .inline-ask-box {
@@ -680,7 +717,8 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
+      word-break: keep-all;
     }
 
     /* Speaking Screen */
@@ -689,7 +727,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       overflow-y: auto;
       max-height: 360px;
       padding-right: 2px;
@@ -766,6 +804,39 @@
       box-shadow: var(--shadow-card);
     }
 
+    .live-speech-box {
+      width: 100%;
+      background: var(--card-white);
+      border: 1.5px solid #9EC7B5;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .live-speech-box.show {
+      display: flex;
+    }
+
+    .live-speech-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--mint-text);
+    }
+
+    .live-speech-text {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+      min-height: 22px;
+    }
+
     .speaking-controls {
       display: flex;
       flex-direction: column;
@@ -811,13 +882,13 @@
     }
 
     .mic-main-btn {
-      width: 86px;
-      height: 86px;
+      width: 88px;
+      height: 88px;
       border-radius: 50%;
       background-color: var(--mint-main);
       color: var(--mint-text);
       border: 4px solid var(--mint-soft);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -827,6 +898,8 @@
       gap: 4px;
       box-shadow: var(--shadow-soft);
       transition: transform 0.15s ease, background 0.2s ease;
+      line-height: 1.25;
+      padding: 4px;
     }
 
     .mic-main-btn.listening {
@@ -865,6 +938,7 @@
       flex-direction: column;
       gap: 8px;
       box-shadow: var(--shadow-soft);
+      margin-bottom: 8px;
     }
 
     .speak-drawer.show {
@@ -1112,7 +1186,9 @@
       font-weight: 600;
       z-index: 100;
       display: none;
-      white-space: nowrap;
+      max-width: 90%;
+      text-align: center;
+      line-height: 1.4;
     }
 
     .toast.show {
@@ -1231,6 +1307,9 @@
           </div>
         </div>
       </div>
+      <div class="audio-silent-tip" id="audio-mode-tip">
+        🎙️ Gemini 원어민 음성 지원 (지문당 1회 생성 후 기기에 임시 저장·자동 정리)
+      </div>
 
       <button class="primary-cta" onclick="goScreen('writing')">쓰기로 넘어가기 →</button>
     </section>
@@ -1248,7 +1327,12 @@
       <div class="question-box">
         <div class="question-main">
           <div class="question-tag">오늘의 질문</div>
-          <div class="question-text" id="writing-question-ko">스트레스를 풀기 위해 주로 무엇을 하나요?</div>
+          <div class="question-text-en" id="writing-question-en" onclick="speakText(this.textContent, 0.95)">
+            What do you usually do to relieve stress?
+          </div>
+          <div class="question-text-ko" id="writing-question-ko">
+            스트레스를 풀기 위해 주로 무엇을 하나요?
+          </div>
         </div>
         <div class="ref-toggle-bar" onclick="toggleRefDrawer()">
           본문 · 핵심 표현 보기 <span id="ref-arrow">▼</span>
@@ -1276,6 +1360,11 @@
       </div>
 
       <div class="feedback-card" id="writing-feedback-card" style="display:none;">
+        <div class="my-original-box" id="feedback-original-wrap" style="display:none;">
+          <div class="my-original-label">✍️ 내가 쓴 문장</div>
+          <div id="feedback-original-en"></div>
+        </div>
+
         <div class="feedback-title">💡 더 자연스러운 표현</div>
         <div class="feedback-body" id="feedback-better-en"></div>
         <div class="feedback-note" id="feedback-note-ko"></div>
@@ -1307,6 +1396,15 @@
       </div>
 
       <div class="chat-area" id="chat-area"></div>
+
+      <!-- 실시간 음성 인식 미리보기 카드 (말하는 중 끊김 방지 및 확인용) -->
+      <div class="live-speech-box" id="live-speech-box">
+        <div class="live-speech-header">
+          <span>🎙️ 실시간 인식 중 (다 말씀하시면 아래 버튼을 눌러 전송)</span>
+          <button class="mini-btn" style="padding:2px 8px; font-size:11px;" onclick="cancelMicRecording()">취소</button>
+        </div>
+        <div class="live-speech-text" id="live-speech-text">영어로 말씀해 보세요...</div>
+      </div>
 
       <div class="speak-drawer" id="speak-type-drawer">
         <div style="font-size:12.5px; font-weight:700; color:var(--mint-text);">영어로 직접 입력해서 대화하기</div>
@@ -1393,6 +1491,8 @@
   <script>
     /* =========================================================
        1. CURATED TOPICS & LOCAL DICTIONARY
+          - 각 주제마다 원문 / 핵심 요약 / 쉬운 요약별 맞춤 한국어 해석 포함
+          - 쓰기 질문은 영어 원문(questionEn) + 한글 해석(questionKo) 모두 제공
     ========================================================= */
     const BUILTIN_TOPICS = [
       {
@@ -1405,8 +1505,13 @@
           'Spending time in nature helps reduce stress. Even a short walk in a park can improve your mood. Looking at trees and listening to birds naturally slows down your heart rate. Green spaces let your brain rest from city noise. Just twenty minutes outside a few times a week makes you feel calmer.',
         easy:
           'Time in nature reduces stress. A short walk in a park makes you feel good. Trees and birds help your body relax. Green places give your mind a quiet rest. Twenty minutes outside is very helpful.',
-        translationKo:
+        translationOriginalKo:
           '과학자들은 자연 속에서 시간을 보내는 것이 스트레스를 줄이는 데 도움이 된다는 사실을 발견했습니다. 공원에서 짧게 산책하는 것만으로도 기분이 나아지고 머리가 맑아질 수 있습니다. 나무를 바라보고, 새소리를 듣고, 부드러운 산들바람을 느끼면 심장 박동이 자연스럽게 느려집니다. 화면과 소음으로 가득한 복잡한 도심 거리와 달리, 녹지 공간은 우리 뇌가 애쓰지 않고도 쉴 수 있게 해줍니다. 연구진들은 일주일에 몇 번, 야외에서 20분 정도만 보내도 한결 차분해지고 집중력이 높아진다고 말합니다.',
+        translationCoreKo:
+          '자연 속에서 시간을 보내면 스트레스를 줄이는 데 도움이 됩니다. 공원에서의 짧은 산책만으로도 기분이 한결 나아질 수 있어요. 나무를 보고 새소리를 들으면 심장 박동이 자연스럽게 느려집니다. 녹지 공간은 도시 소음으로부터 우리 뇌가 쉬게 해줍니다. 일주일에 몇 번, 밖에서 단 20분만 보내도 마음이 더 차분해집니다.',
+        translationEasyKo:
+          '자연 속의 시간은 스트레스를 줄여줍니다. 공원에서 짧게 걸으면 기분이 좋아집니다. 나무와 새들은 몸이 편안히 쉬도록 도와줍니다. 푸른 공간은 마음에 조용한 휴식을 줍니다. 밖에서 보내는 20분은 큰 도움이 됩니다.',
+        questionEn: 'What do you usually do to relieve stress?',
         questionKo: '스트레스를 풀기 위해 주로 무엇을 하나요?',
         expressions: [
           { en: 'reduce stress', ko: '스트레스를 줄이다' },
@@ -1426,8 +1531,13 @@
           'The first ten minutes of your morning shape your whole day. Sitting quietly with tea or stretching helps you wake up gently. People who keep a slow morning moment feel less rushed. You do not need to wake up very early; just check your phone a little later.',
         easy:
           'The first ten minutes in the morning are important. Drink warm tea or stretch slowly. Do not check your phone right away. A quiet start helps you feel calm all day.',
-        translationKo:
+        translationOriginalKo:
           '잠에서 깬 직후 처음 10분을 어떻게 보내느냐가 하루 전체의 분위기를 결정하는 경우가 많습니다. 눈뜨자마자 메시지를 확인하는 대신, 따뜻한 차 한 잔과 함께 조용히 앉아 있거나 창가에서 스트레칭을 하면 마음이 부드럽게 깨어납니다. 서두르지 않는 짧은 아침 시간을 지키는 사람들은 일할 때도 조급함을 덜 느낀다고 합니다. 몇 시간씩 일찍 일어날 필요는 없으며, 스마트폰 알림 확인을 조금만 미루어도 하루가 시작되기 전 숨 고를 여유가 생깁니다.',
+        translationCoreKo:
+          '아침의 첫 10분이 하루 전체의 분위기를 결정합니다. 차와 함께 조용히 앉아 있거나 스트레칭을 하면 부드럽게 잠에서 깰 수 있어요. 느긋한 아침 시간을 지키는 사람들은 하루 동안 조급함을 덜 느낍니다. 아주 일찍 일어날 필요는 없고, 휴대폰만 조금 늦게 확인해도 충분합니다.',
+        translationEasyKo:
+          '아침의 처음 10분은 중요합니다. 따뜻한 차를 마시거나 천천히 스트레칭해 보세요. 일어나자마자 휴대폰을 보지 마세요. 조용한 시작은 하루 종일 차분한 기분을 유지하게 해줍니다.',
+        questionEn: 'What is the first thing you usually do after waking up?',
         questionKo: '아침에 일어나서 가장 먼저 하는 일은 무엇인가요?',
         expressions: [
           { en: 'wake up gently', ko: '부드럽게 잠에서 깨다' },
@@ -1447,8 +1557,13 @@
           'We often wear earphones whenever we go outside. Walking without music or podcasts can feel surprisingly refreshing. You start noticing footsteps, leaves, and quiet street sounds. Giving your ears a break helps your thoughts settle naturally.',
         easy:
           'Many people wear earphones outside every day. Try walking without music sometimes. You can hear wind, leaves, and your footsteps. A quiet walk helps your mind relax.',
-        translationKo:
+        translationOriginalKo:
           '우리 중 많은 사람이 밖에 나갈 때마다 이어폰을 끼고 조용한 순간마다 팟캐스트나 음악을 채워 넣습니다. 하지만 아무 소리도 듣지 않고 산책해 보면 의외로 상쾌한 기분이 듭니다. 발밑에서 바스락거리는 나뭇잎 소리, 멀리서 들리는 웃음소리, 그리고 내 발걸음의 리듬이 들리기 시작합니다. 끊임없는 자극으로부터 귀를 쉬게 해주면 생각이 자연스럽게 가라앉고 주변 동네의 풍경과도 한층 가까워집니다.',
+        translationCoreKo:
+          '우리는 밖에 나갈 때마다 이어폰을 끼곤 합니다. 음악이나 팟캐스트 없이 걸으면 의외로 상쾌한 기분이 들 수 있어요. 발걸음 소리와 나뭇잎 소리, 조용한 거리의 소리들이 들리기 시작합니다. 귀에 휴식을 주면 생각이 자연스럽게 차분해집니다.',
+        translationEasyKo:
+          '많은 사람이 매일 밖에서 이어폰을 낍니다. 가끔은 음악 없이 걸어보세요. 바람 소리, 나뭇잎 소리, 내 발걸음 소리를 들을 수 있습니다. 조용한 산책은 마음이 편히 쉬도록 도와줍니다.',
+        questionEn: 'Do you usually listen to music when you walk or commute?',
         questionKo: '산책하거나 이동할 때 주로 음악을 듣는 편인가요?',
         expressions: [
           { en: 'step outside', ko: '밖으로 나가다' },
@@ -1468,8 +1583,13 @@
           'At night, our minds often replay worries from the day. Writing down one good moment shifts your focus gently. This simple habit lowers anxiety and helps you sleep better. Keeping a notebook by your bed makes it easy and effortless.',
         easy:
           'Before bed, we often think about worries. Write down one good thing from today. It can be good food or nice weather. This small habit helps you sleep well.',
-        translationKo:
+        translationOriginalKo:
           '잠자리에 들기 전 우리 마음은 그날 끝내지 못한 일이나 사소한 걱정을 자꾸 떠올리곤 합니다. 맛있었던 점심, 다정한 메시지, 맑았던 날씨처럼 오늘 있었던 좋은 일 딱 한 가지만 적어보면 시선이 부드럽게 바뀝니다. 심리학자들은 이 간단한 습관이 밤의 불안감을 낮추고 몸이 깊은 휴식을 준비하도록 돕는다고 말합니다. 숙제처럼 느껴지지 않도록 침대 옆에 작은 공책을 두어 가볍게 적어보세요.',
+        translationCoreKo:
+          '밤이 되면 우리 마음은 낮 동안의 걱정을 자꾸 떠올리곤 합니다. 좋았던 순간 한 가지를 적어보면 시선이 부드럽게 바뀝니다. 이 간단한 습관은 불안감을 낮추고 더 잘 자도록 도와줍니다. 침대 옆에 공책을 두면 부담 없이 쉽게 할 수 있어요.',
+        translationEasyKo:
+          '잠자기 전에 우리는 종종 걱정을 떠올립니다. 오늘 있었던 좋은 일 한 가지를 적어보세요. 맛있는 음식이나 좋은 날씨여도 좋습니다. 이 작은 습관은 숙면을 돕습니다.',
+        questionEn: 'What was one small moment that made you feel good today?',
         questionKo: '오늘 하루 중 작지만 기분 좋았던 순간이 있다면 무엇인가요?',
         expressions: [
           { en: 'shift my focus', ko: '시선(집중)을 바꾸다' },
@@ -1489,8 +1609,13 @@
           'Daily life often measures everything by results and speed. Having a hobby with no pressure to be good is deeply healing. Sketching, baking, or caring for plants purely for fun restores your energy. Simply enjoying the process is enough.',
         easy:
           'Work and daily life often focus on results. A hobby just for fun helps you rest. You can draw, bake, or grow plants slowly. You do not have to be perfect.',
-        translationKo:
+        translationOriginalKo:
           '일상에서 우리가 하는 거의 모든 일은 속도나 결과, 효율성으로 평가받습니다. 그렇기 때문에 잘해야 한다는 부담이 전혀 없는 취미를 갖는 것이 큰 치유가 됩니다. 서툴게 그림을 그리든, 간단한 빵을 굽든, 베란다 화분에 물을 주든 순수하게 즐거움을 위해 무언가를 하면 에너지가 회복됩니다. 온라인에 올리거나 특별한 기술로 키울 필요 없이 그 과정을 즐기는 것만으로도 충분합니다.',
+        translationCoreKo:
+          '일상은 모든 것을 결과와 속도로 평가하는 경우가 많습니다. 잘해야 한다는 부담이 없는 취미를 갖는 것은 큰 치유가 됩니다. 순수한 즐거움을 위해 그림을 그리거나 빵을 굽고 식물을 돌보면 에너지가 회복됩니다. 그저 과정을 즐기는 것만으로도 충분합니다.',
+        translationEasyKo:
+          '일과 일상은 종종 결과에 집중합니다. 그저 즐거움을 위한 취미는 휴식에 도움이 됩니다. 천천히 그림을 그리거나 빵을 굽고 식물을 키워보세요. 완벽할 필요는 없습니다.',
+        questionEn: 'Do you have a hobby you enjoy without worrying about the results?',
         questionKo: '결과에 신경 쓰지 않고 편하게 즐기는 취미가 있나요?',
         expressions: [
           { en: 'zero pressure', ko: '부담이 전혀 없는' },
@@ -1572,7 +1697,10 @@
     }
 
     function saveDraftState() {
-      state.writingText = document.getElementById('writing-textarea').value;
+      const textareaEl = document.getElementById('writing-textarea');
+      if (textareaEl) {
+        state.writingText = textareaEl.value;
+      }
       const draft = {
         date: getTodayStr(),
         topicIndex: state.topicIndex,
@@ -1597,8 +1725,9 @@
         state.topicIndex = draft.topicIndex || 0;
         state.topic = draft.topic || BUILTIN_TOPICS[0];
         state.readingLevel = draft.readingLevel || 'original';
-        state.writingText = draft.writingText || '';
         state.writingFeedback = draft.writingFeedback || null;
+        // 첨삭 기록에 저장된 원문이 있다면 입력창이 비어 있을 때도 함께 복원
+        state.writingText = draft.writingText || (state.writingFeedback && state.writingFeedback.originalText) || '';
         state.writingQA = draft.writingQA || [];
         state.chatMessages = Array.isArray(draft.chatMessages) && draft.chatMessages.length
           ? draft.chatMessages
@@ -1612,19 +1741,275 @@
       state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
     }
 
+    // 앱 전환/백그라운드 진입 시 작성 중이던 내용 즉시 저장
+    window.addEventListener('pagehide', saveDraftState);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveDraftState();
+    });
+
     /* =========================================================
-       3. NAVIGATION & UI RENDERING
+       3. ENHANCED SPEECH SYNTHESIS (iOS Audio Unlock + Best Voice)
+    ========================================================= */
+    let sharedAudioCtx = null;
+    let preferredEnglishVoice = null;
+    let isReadingAloud = false;
+    let isGeneratingTts = false;
+    let sentenceQueueTimer = null;
+    let currentReadAudio = null;
+    let ttsRequestToken = 0;
+
+    const TTS_CACHE_NAME = 'today-english-tts-v1';
+    const memoryTtsUrls = new Map();
+
+    function getTtsCacheKey(topicId, level) {
+      return `${getTodayStr()}_${topicId}_${level}`;
+    }
+
+    // 날짜가 바뀌거나 주제가 변경되면 이전 임시 오디오를 자동 삭제하여 기기 용량 유지
+    async function cleanupStaleTtsCache() {
+      const validPrefix = `${getTodayStr()}_${state.topic.id}_`;
+      for (const [key, url] of memoryTtsUrls.entries()) {
+        if (!key.startsWith(validPrefix)) {
+          URL.revokeObjectURL(url);
+          memoryTtsUrls.delete(key);
+        }
+      }
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          const requests = await cache.keys();
+          for (const req of requests) {
+            const key = req.url.split('/').pop() || '';
+            if (!key.startsWith(validPrefix)) {
+              await cache.delete(req);
+            }
+          }
+        } catch {
+          // 무시
+        }
+      }
+    }
+
+    // Gemini TTS의 Raw PCM16 오디오를 브라우저 재생 가능한 WAV 파일로 변환
+    function pcm16Base64ToWavBlob(base64, sampleRate = 24000) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const pcmBytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        pcmBytes[i] = binary.charCodeAt(i);
+      }
+
+      const numChannels = 1;
+      const bitsPerSample = 16;
+      const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+      const blockAlign = (numChannels * bitsPerSample) / 8;
+      const dataSize = pcmBytes.byteLength;
+
+      const header = new ArrayBuffer(44);
+      const view = new DataView(header);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      return new Blob([header, pcmBytes], { type: 'audio/wav' });
+    }
+
+    // 지문당 최초 1회만 Gemini TTS 생성 후 임시 저장(캐시)하여 반복 듣기 시 API 무소모
+    async function getOrCreateGeminiTtsUrl(apiKey, topicId, level, text) {
+      const cacheKey = getTtsCacheKey(topicId, level);
+      if (memoryTtsUrls.has(cacheKey)) {
+        return memoryTtsUrls.get(cacheKey);
+      }
+
+      const cacheReqUrl = `https://tts-cache.local/${cacheKey}`;
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          const cachedRes = await cache.match(cacheReqUrl);
+          if (cachedRes) {
+            const blob = await cachedRes.blob();
+            const objUrl = URL.createObjectURL(blob);
+            memoryTtsUrls.set(cacheKey, objUrl);
+            return objUrl;
+          }
+        } catch {
+          // 캐시 읽기 실패 시 새로 생성
+        }
+      }
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Read the following English passage aloud naturally, warmly, and clearly like a friendly native podcast host:\n\n${text}`
+          }]
+        }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Sulafat' }
+            }
+          }
+        }
+      };
+
+      const res = await fetchWithTimeout(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(payload)
+        },
+        30000
+      );
+
+      if (!res.ok) {
+        throw new Error(`TTS_${res.status}`);
+      }
+
+      const data = await res.json();
+      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+      const audioBase64 = part?.inlineData?.data;
+      const mimeType = part?.inlineData?.mimeType || '';
+      if (!audioBase64) {
+        throw new Error('TTS_EMPTY');
+      }
+
+      const rateMatch = mimeType.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const wavBlob = pcm16Base64ToWavBlob(audioBase64, sampleRate);
+      const objUrl = URL.createObjectURL(wavBlob);
+
+      memoryTtsUrls.set(cacheKey, objUrl);
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(TTS_CACHE_NAME);
+          await cache.put(cacheReqUrl, new Response(wavBlob, { headers: { 'Content-Type': 'audio/wav' } }));
+        } catch {
+          // 메모리 캐시는 유지됨
+        }
+      }
+
+      return objUrl;
+    }
+
+    // iOS Safari 스피커 출력 세션을 깨워주는 무음 오디오 컨텍스트 활성화
+    function unlockIOSAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume();
+        }
+        const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+        const source = sharedAudioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(sharedAudioCtx.destination);
+        source.start(0);
+      } catch {
+        // 무시
+      }
+    }
+
+    // 기기 내 가장 자연스러운 고급(Enhanced/Premium/Natural) 영어 음성 선택
+    function pickBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      if (!enVoices.length) return null;
+
+      const noveltyPattern = /compact|fred|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|kathy|princess|ralph|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+      const premiumPattern = /premium|enhanced|natural|neural|online/i;
+      const pleasantNames = /samantha|ava|allison|nicky|evan|daniel|karen|google us english|aria|jenny/i;
+
+      let best = null;
+      let bestScore = -9999;
+
+      for (const v of enVoices) {
+        let score = 0;
+        const lang = v.lang.toLowerCase();
+        const name = v.name || '';
+
+        if (lang === 'en-us' || lang === 'en_us') score += 40;
+        else if (lang === 'en-gb' || lang === 'en_gb') score += 25;
+        else score += 10;
+
+        if (premiumPattern.test(name)) score += 120;
+        if (pleasantNames.test(name)) score += 65;
+        if (noveltyPattern.test(name)) score -= 200;
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = v;
+        }
+      }
+
+      preferredEnglishVoice = best;
+      return best;
+    }
+
+    if ('speechSynthesis' in window) {
+      pickBestEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickBestEnglishVoice();
+      };
+    }
+
+    function stopAllSpeech() {
+      ttsRequestToken += 1;
+      isReadingAloud = false;
+      isGeneratingTts = false;
+      clearTimeout(sentenceQueueTimer);
+      if (currentReadAudio) {
+        try {
+          currentReadAudio.pause();
+          currentReadAudio.currentTime = 0;
+        } catch {}
+        currentReadAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const btn = document.getElementById('audio-play-btn');
+      if (btn) btn.textContent = '▶ 듣기';
+    }
+
+    /* =========================================================
+       4. NAVIGATION & UI RENDERING
     ========================================================= */
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function goScreen(name) {
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopAllSpeech();
+      if (isListening) cancelMicRecording();
       state.currentScreen = name;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(`screen-${name}`).classList.add('active');
@@ -1697,7 +2082,7 @@
       document.getElementById('home-topic-ko').innerHTML = state.topic.titleKo.replace(/\n/g, '<br>');
       document.getElementById('home-topic-en').textContent = state.topic.titleEn;
 
-      const hasProgress = Boolean(state.writingText.trim() || state.chatMessages.length > 1);
+      const hasProgress = Boolean(state.writingText.trim() || state.writingFeedback || state.chatMessages.length > 1);
       document.getElementById('start-btn').textContent = hasProgress ? '이어서 시작하기' : '시작하기';
     }
 
@@ -1725,8 +2110,11 @@ Return ONLY valid JSON with these exact keys:
   "original": "8 to 10 natural, well-written English sentences suitable for intermediate learners",
   "core": "5 to 6 concise English summary sentences",
   "easy": "4 to 5 simple, beginner-friendly English sentences",
-  "translationKo": "Natural Korean translation of the original text",
-  "questionKo": "One warm Korean writing prompt question related to the topic",
+  "translationOriginalKo": "Natural Korean translation matching the original passage",
+  "translationCoreKo": "Natural Korean translation matching the core summary passage",
+  "translationEasyKo": "Natural Korean translation matching the easy summary passage",
+  "questionEn": "One warm, natural English writing prompt question related to the topic",
+  "questionKo": "Natural Korean translation of questionEn",
   "expressions": [{"en": "expression 1", "ko": "뜻 1"}, {"en": "expression 2", "ko": "뜻 2"}, {"en": "expression 3", "ko": "뜻 3"}, {"en": "expression 4", "ko": "뜻 4"}],
   "speakingStarter": "One friendly, open-ended English conversation starter question"
 }`;
@@ -1734,7 +2122,14 @@ Return ONLY valid JSON with these exact keys:
         const cleaned = raw.replace(/```json|```/g, '').trim();
         const parsed = JSON.parse(cleaned);
         if (parsed && parsed.titleKo && parsed.original) {
-          state.topic = { id: 'ai-' + Date.now(), ...parsed };
+          state.topic = {
+            id: 'ai-' + Date.now(),
+            translationOriginalKo: parsed.translationOriginalKo || parsed.translationKo || '',
+            translationCoreKo: parsed.translationCoreKo || parsed.translationOriginalKo || parsed.translationKo || '',
+            translationEasyKo: parsed.translationEasyKo || parsed.translationCoreKo || parsed.translationKo || '',
+            questionEn: parsed.questionEn || parsed.titleEn,
+            ...parsed
+          };
           resetSessionForNewTopic();
           renderHome();
           showToast('✨ AI가 오늘의 새 주제를 가져왔어요!');
@@ -1760,6 +2155,7 @@ Return ONLY valid JSON with these exact keys:
       state.writingQA = [];
       state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
       saveDraftState();
+      cleanupStaleTtsCache();
     }
 
     function startLearning() {
@@ -1767,12 +2163,23 @@ Return ONLY valid JSON with these exact keys:
     }
 
     /* =========================================================
-       4. READING SCREEN (Levels, Word Tap, TTS, Translation)
+       5. READING SCREEN (Levels, Level-matched Translation, Word Tap, TTS)
     ========================================================= */
     function setReadingLevel(level) {
+      stopAllSpeech();
       state.readingLevel = level;
       saveDraftState();
       renderReading();
+    }
+
+    function getTranslationForLevel(topic, level) {
+      if (level === 'core') {
+        return topic.translationCoreKo || topic.translationOriginalKo || topic.translationKo || '';
+      }
+      if (level === 'easy') {
+        return topic.translationEasyKo || topic.translationCoreKo || topic.translationOriginalKo || topic.translationKo || '';
+      }
+      return topic.translationOriginalKo || topic.translationKo || '';
     }
 
     function renderReading() {
@@ -1807,7 +2214,7 @@ Return ONLY valid JSON with these exact keys:
       });
 
       const transBox = document.getElementById('translation-box');
-      transBox.textContent = state.topic.translationKo;
+      transBox.textContent = getTranslationForLevel(state.topic, state.readingLevel);
       transBox.classList.toggle('show', state.showTranslation);
       document.getElementById('trans-toggle').classList.toggle('on', state.showTranslation);
       document.getElementById('word-popup').classList.remove('show');
@@ -1858,60 +2265,241 @@ Return ONLY valid JSON with these exact keys:
       state.playbackRate = rate;
       document.getElementById('speed-08').classList.toggle('active', rate === 0.8);
       document.getElementById('speed-10').classList.toggle('active', rate === 1.0);
-      if (window.speechSynthesis && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
+      if (currentReadAudio && !currentReadAudio.paused) {
+        currentReadAudio.playbackRate = rate;
+        return;
+      }
+      if (isReadingAloud || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        stopAllSpeech();
         toggleReadAudio();
       }
     }
 
+    // API 키 미설정 또는 한도 초과 시 사용하는 기본 기기 음성 폴백
+    function playBrowserSpeech(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저에서는 음성 재생을 지원하지 않아요');
+        return;
+      }
+
+      const sentences = (text.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [text])
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const voice = preferredEnglishVoice || pickBestEnglishVoice();
+      const btn = document.getElementById('audio-play-btn');
+      btn.textContent = '⏸ 정지';
+      isReadingAloud = true;
+      window.speechSynthesis.cancel();
+
+      let idx = 0;
+      const speakNextSentence = () => {
+        if (!isReadingAloud || idx >= sentences.length) {
+          stopAllSpeech();
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(sentences[idx]);
+        utter.lang = 'en-US';
+        if (voice) utter.voice = voice;
+        utter.rate = state.playbackRate;
+        utter.pitch = 1.02;
+
+        utter.onend = () => {
+          if (!isReadingAloud) return;
+          idx += 1;
+          if (idx < sentences.length) {
+            const pauseMs = state.playbackRate < 1.0 ? 340 : 250;
+            sentenceQueueTimer = setTimeout(speakNextSentence, pauseMs);
+          } else {
+            stopAllSpeech();
+          }
+        };
+
+        utter.onerror = () => {
+          stopAllSpeech();
+        };
+
+        window.speechSynthesis.speak(utter);
+      };
+
+      speakNextSentence();
+    }
+
+    // Gemini 원어민 음성 우선 재생 (지문당 1회 생성 후 임시 저장·재사용)
+    async function toggleReadAudio() {
+      unlockIOSAudio();
+
+      if (isReadingAloud || isGeneratingTts || (window.speechSynthesis && window.speechSynthesis.speaking)) {
+        stopAllSpeech();
+        return;
+      }
+
+      const text = state.topic[state.readingLevel] || state.topic.original;
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+      const tipEl = document.getElementById('audio-mode-tip');
+
+      if (!apiKey) {
+        if (tipEl) tipEl.textContent = '🔇 기기 기본 음성 재생 중 (🔑 키 설정 시 Gemini 원어민 음성 지원)';
+        playBrowserSpeech(text);
+        return;
+      }
+
+      const btn = document.getElementById('audio-play-btn');
+      const token = ++ttsRequestToken;
+      const cacheKey = getTtsCacheKey(state.topic.id, state.readingLevel);
+      const isAlreadyCached = memoryTtsUrls.has(cacheKey);
+
+      // iOS Safari 비동기 재생 허용을 위해 사용자 터치 시점에 Audio 인스턴스를 먼저 생성
+      const audio = new Audio();
+      currentReadAudio = audio;
+
+      if (!isAlreadyCached) {
+        isGeneratingTts = true;
+        btn.textContent = '음성 생성 중...';
+        if (tipEl) tipEl.textContent = '🎙️ Gemini 원어민 음성을 생성하고 있어요 (최초 1회만 소모)...';
+      }
+
+      try {
+        const audioUrl = await getOrCreateGeminiTtsUrl(apiKey, state.topic.id, state.readingLevel, text);
+        if (token !== ttsRequestToken) return;
+
+        isGeneratingTts = false;
+        isReadingAloud = true;
+        btn.textContent = '⏸ 정지';
+        if (tipEl) tipEl.textContent = '🎙️ Gemini 원어민 음성 재생 중 (임시 저장되어 다시 들어도 추가 소모 없음)';
+
+        audio.src = audioUrl;
+        audio.playbackRate = state.playbackRate;
+        audio.onended = () => {
+          if (token === ttsRequestToken) stopAllSpeech();
+        };
+        audio.onerror = () => {
+          if (token === ttsRequestToken) stopAllSpeech();
+        };
+
+        await audio.play();
+      } catch (err) {
+        if (token !== ttsRequestToken) return;
+        stopAllSpeech();
+        if (tipEl) tipEl.textContent = '🔇 원어민 음성 일시 지연으로 기기 기본 음성으로 재생해요';
+        showToast('원어민 음성 한도 또는 지연으로 기본 음성으로 들려드려요');
+        playBrowserSpeech(text);
+      }
+    }
+
+    // 문장 단위로 끊어 자연스러운 호흡과 고급 음성을 적용해 읽기
     function toggleReadAudio() {
       if (!('speechSynthesis' in window)) {
         showToast('이 브라우저에서는 음성 재생을 지원하지 않아요');
         return;
       }
-      const btn = document.getElementById('audio-play-btn');
-      if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-        btn.textContent = '▶ 듣기';
+
+      unlockIOSAudio();
+
+      if (isReadingAloud || window.speechSynthesis.speaking) {
+        stopAllSpeech();
         return;
       }
+
       const text = state.topic[state.readingLevel] || state.topic.original;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
-      utter.rate = state.playbackRate;
-      utter.onend = () => { btn.textContent = '▶ 듣기'; };
-      utter.onerror = () => { btn.textContent = '▶ 듣기'; };
+      const sentences = (text.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [text])
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const voice = preferredEnglishVoice || pickBestEnglishVoice();
+      const btn = document.getElementById('audio-play-btn');
       btn.textContent = '⏸ 정지';
-      window.speechSynthesis.speak(utter);
+      isReadingAloud = true;
+      window.speechSynthesis.cancel();
+
+      let idx = 0;
+      const speakNextSentence = () => {
+        if (!isReadingAloud || idx >= sentences.length) {
+          stopAllSpeech();
+          return;
+        }
+
+        const utter = new SpeechSynthesisUtterance(sentences[idx]);
+        utter.lang = 'en-US';
+        if (voice) utter.voice = voice;
+        utter.rate = state.playbackRate;
+        utter.pitch = 1.02;
+
+        utter.onend = () => {
+          if (!isReadingAloud) return;
+          idx += 1;
+          if (idx < sentences.length) {
+            const pauseMs = state.playbackRate < 1.0 ? 340 : 250;
+            sentenceQueueTimer = setTimeout(speakNextSentence, pauseMs);
+          } else {
+            stopAllSpeech();
+          }
+        };
+
+        utter.onerror = () => {
+          stopAllSpeech();
+        };
+
+        window.speechSynthesis.speak(utter);
+      };
+
+      speakNextSentence();
     }
 
-    function speakText(text, rate = 1.0) {
+    function speakText(text, rate = 0.96) {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
+      unlockIOSAudio();
+      stopAllSpeech();
+      const voice = preferredEnglishVoice || pickBestEnglishVoice();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
+      if (voice) utter.voice = voice;
       utter.rate = rate;
+      utter.pitch = 1.02;
       window.speechSynthesis.speak(utter);
     }
 
     /* =========================================================
-       5. WRITING SCREEN (No limit, Feedback + Inline Q&A)
+       6. WRITING SCREEN (English Q + Korean Sub, Original Preserved, Bold Format)
     ========================================================= */
     function renderWriting() {
-      document.getElementById('writing-question-ko').textContent = state.topic.questionKo;
+      const qEnEl = document.getElementById('writing-question-en');
+      const qKoEl = document.getElementById('writing-question-ko');
+      if (state.topic.questionEn) {
+        qEnEl.textContent = state.topic.questionEn;
+        qKoEl.textContent = state.topic.questionKo || '';
+        qKoEl.style.display = state.topic.questionKo ? 'block' : 'none';
+      } else {
+        qEnEl.textContent = state.topic.questionKo || '';
+        qKoEl.style.display = 'none';
+      }
+
+      // 작성한 원문이 사라지지 않도록 우선순위 보완
+      if (!state.writingText && state.writingFeedback && state.writingFeedback.originalText) {
+        state.writingText = state.writingFeedback.originalText;
+      }
       document.getElementById('writing-textarea').value = state.writingText;
 
       const exprWrap = document.getElementById('ref-expressions');
       exprWrap.innerHTML = (state.topic.expressions || [])
-        .map(e => `<span class="expr-chip"><strong>${e.en}</strong> (${e.ko})</span>`)
+        .map(e => `<span class="expr-chip"><strong>${escapeHtml(e.en)}</strong> (${escapeHtml(e.ko)})</span>`)
         .join('');
       document.getElementById('ref-passage').textContent = state.topic.core || state.topic.original;
 
       const fbCard = document.getElementById('writing-feedback-card');
       if (state.writingFeedback) {
         fbCard.style.display = 'block';
-        document.getElementById('feedback-better-en').textContent = state.writingFeedback.betterEn;
-        document.getElementById('feedback-note-ko').textContent = state.writingFeedback.noteKo;
+        const origText = state.writingFeedback.originalText || state.writingText;
+        const origWrap = document.getElementById('feedback-original-wrap');
+        if (origText) {
+          origWrap.style.display = 'block';
+          document.getElementById('feedback-original-en').textContent = origText;
+        } else {
+          origWrap.style.display = 'none';
+        }
+        document.getElementById('feedback-better-en').innerHTML = formatRichText(state.writingFeedback.betterEn);
+        document.getElementById('feedback-note-ko').innerHTML = formatRichText(state.writingFeedback.noteKo);
       } else {
         fbCard.style.display = 'none';
       }
@@ -1947,10 +2535,10 @@ Return ONLY valid JSON with these exact keys:
 
       try {
         const prompt = `Topic: ${state.topic.titleKo} (${state.topic.titleEn})
-Question: ${state.topic.questionKo}
+Question: ${state.topic.questionEn || state.topic.questionKo}
 User's English writing: "${text}"
 
-Provide gentle, encouraging feedback and a more natural native-like version.
+Provide gentle, encouraging feedback and a more natural native-like version. Do not use markdown asterisks in the JSON values.
 Return ONLY valid JSON:
 {
   "betterEn": "Natural, warm English version preserving the user's meaning",
@@ -1959,6 +2547,7 @@ Return ONLY valid JSON:
         const raw = await callGemini(prompt, 'You are a supportive, warm Korean-English writing coach. Output pure JSON only.');
         const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
         state.writingFeedback = {
+          originalText: text,
           betterEn: parsed.betterEn || text,
           noteKo: parsed.noteKo || '의미가 아주 잘 전달되는 좋은 문장이에요!'
         };
@@ -2008,14 +2597,14 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
         .map(item => `
           <div class="qa-item">
             <div style="font-weight:700; color:var(--mint-text); margin-bottom:3px;">Q. ${escapeHtml(item.q)}</div>
-            <div style="color:var(--text-main);">${escapeHtml(item.a).replace(/\n/g, '<br>')}</div>
+            <div style="color:var(--text-main);">${formatRichText(item.a)}</div>
           </div>
         `)
         .join('');
     }
 
     /* =========================================================
-       6. SPEAKING SCREEN (Voice/Text Chat, Inline Tips, Ask Help)
+       7. SPEAKING SCREEN (Continuous Speech, Live Preview, Session Reset)
     ========================================================= */
     function renderSpeaking() {
       const area = document.getElementById('chat-area');
@@ -2037,7 +2626,7 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
         } else {
           row.innerHTML = `
             <div class="bubble-user">${escapeHtml(msg.text)}</div>
-            ${msg.tip ? `<div class="inline-tip-card">💡 ${escapeHtml(msg.tip)}</div>` : ''}
+            ${msg.tip ? `<div class="inline-tip-card">💡 ${formatRichText(msg.tip)}</div>` : ''}
           `;
         }
         area.appendChild(row);
@@ -2060,6 +2649,31 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
 
     let recognition = null;
     let isListening = false;
+    let shouldSendOnEnd = false;
+    let finalTranscript = '';
+    let interimTranscript = '';
+
+    function resetMicUI() {
+      isListening = false;
+      shouldSendOnEnd = false;
+      finalTranscript = '';
+      interimTranscript = '';
+      const micBtn = document.getElementById('mic-btn');
+      const micLabel = document.getElementById('mic-label');
+      const liveBox = document.getElementById('live-speech-box');
+      if (micBtn) micBtn.classList.remove('listening');
+      if (micLabel) micLabel.textContent = '눌러서 말하기';
+      if (liveBox) liveBox.classList.remove('show');
+    }
+
+    function cancelMicRecording() {
+      shouldSendOnEnd = false;
+      isListening = false;
+      if (recognition) {
+        try { recognition.abort(); } catch {}
+      }
+      resetMicUI();
+    }
 
     function toggleMicRecording() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2069,43 +2683,127 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
         return;
       }
 
+      // 이미 듣는 중이라면 → 지금까지 말한 내용 확정 전송
       if (isListening && recognition) {
-        recognition.stop();
+        shouldSendOnEnd = true;
+        isListening = false;
+        try {
+          recognition.stop();
+        } catch {
+          const captured = (finalTranscript + ' ' + interimTranscript).trim();
+          resetMicUI();
+          if (captured) handleUserSpeech(captured);
+        }
         return;
       }
 
-      recognition = new SpeechRec();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
+      // AI 음성 출력(TTS)과 iOS 사파리 오디오 세션 충돌 방지를 위해 먼저 출력 중지 후 짧은 대기
+      stopAllSpeech();
+      unlockIOSAudio();
 
       const micBtn = document.getElementById('mic-btn');
       const micLabel = document.getElementById('mic-label');
+      const liveBox = document.getElementById('live-speech-box');
+      const liveText = document.getElementById('live-speech-text');
+
+      finalTranscript = '';
+      interimTranscript = '';
+      shouldSendOnEnd = false;
+      isListening = true;
+
+      micBtn.classList.add('listening');
+      micLabel.textContent = '준비 중...';
+      liveText.textContent = '마이크를 연결하고 있어요...';
+      liveBox.classList.add('show');
+
+      setTimeout(() => {
+        if (!isListening) return;
+        startRecognitionSession(SpeechRec);
+      }, 260);
+    }
+
+    function startRecognitionSession(SpeechRec) {
+      const micLabel = document.getElementById('mic-label');
+      const liveText = document.getElementById('live-speech-text');
+
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.continuous = true;      // 중간에 숨을 골라도 끊기지 않도록 연속 인식
+      recognition.interimResults = true;  // 말하는 도중 실시간 자막 표시
+      recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        isListening = true;
-        micBtn.classList.add('listening');
-        micLabel.textContent = '듣는 중...';
-      };
-
-      recognition.onresult = event => {
-        const transcript = event.results[0][0].transcript;
-        if (transcript) {
-          handleUserSpeech(transcript);
+        if (!isListening) return;
+        micLabel.innerHTML = '다 말했으면<br>눌러서 전송';
+        if (!finalTranscript) {
+          liveText.textContent = '영어로 편하게 말씀해 보세요...';
         }
       };
 
-      recognition.onerror = () => {
-        showToast('음성이 잘 들리지 않았어요. 다시 누르거나 입력해 보세요!');
+      recognition.onresult = event => {
+        let currentInterim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript = (finalTranscript + ' ' + chunk).trim();
+          } else {
+            currentInterim += chunk;
+          }
+        }
+        interimTranscript = currentInterim.trim();
+        const combined = (finalTranscript + ' ' + interimTranscript).trim();
+        liveText.textContent = combined || '영어로 편하게 말씀해 보세요...';
+      };
+
+      recognition.onerror = event => {
+        if (event.error === 'aborted') return;
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          resetMicUI();
+          showToast('마이크 권한이 차단되어 있어요. 브라우저 설정에서 마이크를 허용해 주세요.');
+          return;
+        }
+        if (event.error === 'no-speech' && isListening && !finalTranscript && !interimTranscript) {
+          // 아직 아무 말도 시작 안 했으면 계속 대기
+          return;
+        }
       };
 
       recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove('listening');
-        micLabel.textContent = '눌러서 말하기';
+        const captured = (finalTranscript + ' ' + interimTranscript).trim();
+
+        // 사용자가 '눌러서 전송'을 누른 경우
+        if (shouldSendOnEnd) {
+          resetMicUI();
+          if (captured) {
+            handleUserSpeech(captured);
+          } else {
+            showToast('인식된 영어 문장이 없어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요!');
+          }
+          return;
+        }
+
+        // iOS 사파리가 긴 침묵 후 자체 종료했을 때: 이미 말한 내용이 있으면 자동 전송, 없으면 이어서 듣기
+        if (isListening) {
+          if (captured) {
+            resetMicUI();
+            handleUserSpeech(captured);
+          } else {
+            try {
+              recognition.start();
+            } catch {
+              resetMicUI();
+              showToast('음성 인식이 잠시 멈췄어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요.');
+            }
+          }
+        }
       };
 
-      recognition.start();
+      try {
+        recognition.start();
+      } catch {
+        resetMicUI();
+        showToast('마이크를 시작하지 못했어요. 다시 한 번 눌러주세요.');
+      }
     }
 
     function sendSpokenText() {
@@ -2142,7 +2840,7 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
 Recent conversation:
 ${historyText}
 
-Respond to the user's latest message warmly in 1-2 natural English sentences (ending with an easy follow-up question), AND provide a natural conversational phrasing tip for what the user just said (if their English was already great, give a natural native alternative).
+Respond to the user's latest message warmly in 1-2 natural English sentences (ending with an easy follow-up question), AND provide a natural conversational phrasing tip for what the user just said (if their English was already great, give a natural native alternative). Do not use markdown asterisks.
 Return ONLY valid JSON:
 {
   "tip": "Natural conversational English sentence (e.g., I like a quiet park with lots of trees.)",
@@ -2189,7 +2887,7 @@ Return ONLY valid JSON:
         const prompt = `The learner is practicing English conversation about "${state.topic.titleEn}" and asks: "${q}".
 Give 1~2 natural spoken English expressions they can use right now, with brief Korean explanation. Keep it short and easy to read.`;
         const ans = await callGemini(prompt, 'You are a helpful spoken English coach.');
-        resBox.innerHTML = escapeHtml(ans.trim()).replace(/\n/g, '<br>');
+        resBox.innerHTML = formatRichText(ans.trim());
       } catch {
         resBox.textContent = '답변을 가져오지 못했어요.';
       }
@@ -2198,11 +2896,12 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
     function completeTodayLesson() {
       const todayStr = getTodayStr();
       const records = loadRecords();
+      const savedWriting = state.writingText || (state.writingFeedback && state.writingFeedback.originalText) || '';
       records[todayStr] = {
         date: todayStr,
         topic: state.topic,
         readingLevel: state.readingLevel,
-        writingText: state.writingText,
+        writingText: savedWriting,
         writingFeedback: state.writingFeedback,
         writingQA: state.writingQA,
         chatMessages: state.chatMessages,
@@ -2219,7 +2918,7 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
     }
 
     /* =========================================================
-       7. CALENDAR, PAST REVIEW & BACKUP/RESTORE
+       8. CALENDAR, PAST REVIEW & BACKUP/RESTORE
     ========================================================= */
     function shiftMonth(delta) {
       state.calMonth += delta;
@@ -2304,14 +3003,16 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
         .map(m => `
           <div style="margin-bottom:6px;">
             <strong>${m.role === 'ai' ? 'AI' : '나'}:</strong> ${escapeHtml(m.text)}
-            ${m.tip ? `<div style="color:var(--mint-text); font-size:12.5px; margin-top:2px;">💡 ${escapeHtml(m.tip)}</div>` : ''}
+            ${m.tip ? `<div style="color:var(--mint-text); font-size:12.5px; margin-top:2px;">💡 ${formatRichText(m.tip)}</div>` : ''}
           </div>
         `)
         .join('');
 
       const qaHtml = (rec.writingQA || [])
-        .map(q => `<div style="margin-top:6px; font-size:12.5px; color:var(--text-sub);"><strong>Q.</strong> ${escapeHtml(q.q)}<br><strong>A.</strong> ${escapeHtml(q.a)}</div>`)
+        .map(q => `<div style="margin-top:6px; font-size:12.5px; color:var(--text-sub);"><strong>Q.</strong> ${escapeHtml(q.q)}<br><strong>A.</strong> ${formatRichText(q.a)}</div>`)
         .join('');
+
+      const recordedWriting = rec.writingText || (rec.writingFeedback && rec.writingFeedback.originalText) || '';
 
       body.innerHTML = `
         <div class="review-block">
@@ -2330,11 +3031,11 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
 
         <div class="review-block">
           <div class="review-block-label">② 나의 영작 & 첨삭</div>
-          <div>${rec.writingText ? escapeHtml(rec.writingText) : '<span style="color:var(--text-muted)">작성한 문장이 없어요</span>'}</div>
+          <div>${recordedWriting ? escapeHtml(recordedWriting) : '<span style="color:var(--text-muted)">작성한 문장이 없어요</span>'}</div>
           ${rec.writingFeedback ? `
             <div style="margin-top:8px; padding:8px 10px; background:var(--mint-soft); border-radius:10px;">
               <strong style="color:var(--mint-text);">💡 더 자연스러운 표현</strong><br>
-              ${escapeHtml(rec.writingFeedback.betterEn)}
+              ${formatRichText(rec.writingFeedback.betterEn)}
             </div>
           ` : ''}
           ${qaHtml}
@@ -2414,11 +3115,9 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
     }
 
     /* =========================================================
-       8. API KEY MODAL & GEMINI API HELPER
-          - AI Studio는 이제 AQ. 키만 발급 (x-goog-api-key 헤더 사용)
-          - Vertex AI 폴백 제거 (결제 필요 403의 원인)
-          - 사용 가능한 모델을 서버에서 직접 조회
-          - 모든 시도의 에러를 모아서 표시
+       9. API KEY MODAL & GEMINI API HELPER
+          - x-goog-api-key 헤더 사용
+          - 빠르고 여유 있는 flash-lite 계열 최우선 정렬 + 503 자동 재시도
     ========================================================= */
     function openApiModal() {
       document.getElementById('api-key-input').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
@@ -2446,7 +3145,7 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
       }
 
       localStorage.setItem(STORAGE_KEYS.API_KEY, val);
-      cachedModels = null; // 키가 바뀌면 모델 목록도 다시 조회
+      cachedModels = null;
       btn.disabled = true;
       btn.textContent = '연결 확인 중...';
       statusBox.className = 'api-status-box ok';
@@ -2469,7 +3168,6 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
 
     let cachedModels = null;
 
-    // 응답이 없을 때 무한 대기하지 않도록 시간 제한을 둔 fetch
     async function fetchWithTimeout(url, options = {}, ms = 12000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), ms);
@@ -2496,15 +3194,11 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
         .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
         .map(m => m.name.replace('models/', ''));
 
-      // 1순위: 정식 버전 flash / flash-lite (예: gemini-3.5-flash-lite). preview·omni·image 등은 제외
       let names = all.filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n));
-
-      // 정식 모델이 하나도 없을 때만 다른 flash 계열을 대체로 사용
       if (!names.length) {
         names = all.filter(n => n.includes('flash') && !/image|tts|live|audio|embedding|thinking|omni/.test(n));
       }
 
-      // 응답이 빠르고 트래픽 여유가 있는 flash-lite를 최우선으로, 그 안에서 최신 버전 순 정렬
       const ver = n => parseFloat((n.match(/gemini-([\d.]+)-/) || [])[1]) || 0;
       names.sort((a, b) => (b.includes('lite') - a.includes('lite')) || (ver(b) - ver(a)));
 
@@ -2568,14 +3262,22 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
         .replace(/"/g, '&quot;');
     }
 
+    // AI 응답의 **강조** 문법과 줄바꿈을 깔끔한 HTML로 변환
+    function formatRichText(str) {
+      return escapeHtml(str)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
     function escapeAttr(str) {
       return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
     }
 
     /* =========================================================
-       9. INIT
+       10. INIT
     ========================================================= */
     loadDraftState();
+    cleanupStaleTtsCache();
     renderHome();
   </script>
 </body>
