@@ -1397,7 +1397,7 @@
 
       <div class="chat-area" id="chat-area"></div>
 
-      <!-- 실시간 음성 인식 미리보기 카드 (말하는 중 끊김 방지 및 확인용) -->
+      <!-- 실시간 음성 인식 미리보기 카드 -->
       <div class="live-speech-box" id="live-speech-box">
         <div class="live-speech-header">
           <span>🎙️ 실시간 인식 중 (다 말씀하시면 아래 버튼을 눌러 전송)</span>
@@ -1491,8 +1491,6 @@
   <script>
     /* =========================================================
        1. CURATED TOPICS & LOCAL DICTIONARY
-          - 각 주제마다 원문 / 핵심 요약 / 쉬운 요약별 맞춤 한국어 해석 포함
-          - 쓰기 질문은 영어 원문(questionEn) + 한글 해석(questionKo) 모두 제공
     ========================================================= */
     const BUILTIN_TOPICS = [
       {
@@ -1696,10 +1694,27 @@
       localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
     }
 
+    function upgradeSavedTopic(savedTopic) {
+      if (!savedTopic) return BUILTIN_TOPICS[0];
+      const matched = BUILTIN_TOPICS.find(t => t.id === savedTopic.id || t.titleKo === savedTopic.titleKo);
+      if (matched) {
+        return { ...matched };
+      }
+      return {
+        ...savedTopic,
+        translationOriginalKo: savedTopic.translationOriginalKo || savedTopic.translationKo || '',
+        translationCoreKo: savedTopic.translationCoreKo || savedTopic.translationOriginalKo || savedTopic.translationKo || '',
+        translationEasyKo: savedTopic.translationEasyKo || savedTopic.translationCoreKo || savedTopic.translationKo || '',
+        questionEn: savedTopic.questionEn || savedTopic.titleEn || ''
+      };
+    }
+
     function saveDraftState() {
-      const textareaEl = document.getElementById('writing-textarea');
-      if (textareaEl) {
-        state.writingText = textareaEl.value;
+      if (state.currentScreen === 'writing') {
+        const textareaEl = document.getElementById('writing-textarea');
+        if (textareaEl) {
+          state.writingText = textareaEl.value;
+        }
       }
       const draft = {
         date: getTodayStr(),
@@ -1723,15 +1738,19 @@
         }
         const draft = JSON.parse(raw);
         state.topicIndex = draft.topicIndex || 0;
-        state.topic = draft.topic || BUILTIN_TOPICS[0];
+        state.topic = upgradeSavedTopic(draft.topic);
         state.readingLevel = draft.readingLevel || 'original';
         state.writingFeedback = draft.writingFeedback || null;
-        // 첨삭 기록에 저장된 원문이 있다면 입력창이 비어 있을 때도 함께 복원
         state.writingText = draft.writingText || (state.writingFeedback && state.writingFeedback.originalText) || '';
         state.writingQA = draft.writingQA || [];
         state.chatMessages = Array.isArray(draft.chatMessages) && draft.chatMessages.length
           ? draft.chatMessages
           : [{ role: 'ai', text: state.topic.speakingStarter }];
+
+        const textareaEl = document.getElementById('writing-textarea');
+        if (textareaEl) {
+          textareaEl.value = state.writingText;
+        }
       } catch {
         initDefaultChat();
       }
@@ -1741,14 +1760,13 @@
       state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
     }
 
-    // 앱 전환/백그라운드 진입 시 작성 중이던 내용 즉시 저장
     window.addEventListener('pagehide', saveDraftState);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') saveDraftState();
     });
 
     /* =========================================================
-       3. ENHANCED SPEECH SYNTHESIS (iOS Audio Unlock + Best Voice)
+       3. GEMINI NATIVE TTS (1-TIME GENERATION + AUTO-CLEANUP CACHE)
     ========================================================= */
     let sharedAudioCtx = null;
     let preferredEnglishVoice = null;
@@ -1757,15 +1775,16 @@
     let sentenceQueueTimer = null;
     let currentReadAudio = null;
     let ttsRequestToken = 0;
+    let cachedTtsModels = null;
 
     const TTS_CACHE_NAME = 'today-english-tts-v1';
     const memoryTtsUrls = new Map();
+    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
     function getTtsCacheKey(topicId, level) {
       return `${getTodayStr()}_${topicId}_${level}`;
     }
 
-    // 날짜가 바뀌거나 주제가 변경되면 이전 임시 오디오를 자동 삭제하여 기기 용량 유지
     async function cleanupStaleTtsCache() {
       const validPrefix = `${getTodayStr()}_${state.topic.id}_`;
       for (const [key, url] of memoryTtsUrls.entries()) {
@@ -1790,7 +1809,6 @@
       }
     }
 
-    // Gemini TTS의 Raw PCM16 오디오를 브라우저 재생 가능한 WAV 파일로 변환
     function pcm16Base64ToWavBlob(base64, sampleRate = 24000) {
       const binary = atob(base64);
       const len = binary.length;
@@ -1831,7 +1849,30 @@
       return new Blob([header, pcmBytes], { type: 'audio/wav' });
     }
 
-    // 지문당 최초 1회만 Gemini TTS 생성 후 임시 저장(캐시)하여 반복 듣기 시 API 무소모
+    async function getAvailableTtsModels(apiKey) {
+      if (cachedTtsModels) return cachedTtsModels;
+      const defaults = ['gemini-2.5-flash-preview-tts'];
+      try {
+        const res = await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+          headers: { 'x-goog-api-key': apiKey }
+        }, 8000);
+        if (!res.ok) return defaults;
+        const data = await res.json();
+        const found = (data.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+          .map(m => m.name.replace('models/', ''))
+          .filter(n => n.includes('tts'));
+        if (found.length) {
+          found.sort((a, b) => (a.includes('flash') ? -1 : 1));
+          cachedTtsModels = found;
+          return cachedTtsModels;
+        }
+      } catch {
+        // 기본값 사용
+      }
+      return defaults;
+    }
+
     async function getOrCreateGeminiTtsUrl(apiKey, topicId, level, text) {
       const cacheKey = getTtsCacheKey(topicId, level);
       if (memoryTtsUrls.has(cacheKey)) {
@@ -1850,10 +1891,11 @@
             return objUrl;
           }
         } catch {
-          // 캐시 읽기 실패 시 새로 생성
+          // 새로 생성
         }
       }
 
+      const ttsModels = await getAvailableTtsModels(apiKey);
       const payload = {
         contents: [{
           parts: [{
@@ -1870,47 +1912,55 @@
         }
       };
 
-      const res = await fetchWithTimeout(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify(payload)
-        },
-        30000
-      );
-
-      if (!res.ok) {
-        throw new Error(`TTS_${res.status}`);
-      }
-
-      const data = await res.json();
-      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-      const audioBase64 = part?.inlineData?.data;
-      const mimeType = part?.inlineData?.mimeType || '';
-      if (!audioBase64) {
-        throw new Error('TTS_EMPTY');
-      }
-
-      const rateMatch = mimeType.match(/rate=(\d+)/);
-      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-      const wavBlob = pcm16Base64ToWavBlob(audioBase64, sampleRate);
-      const objUrl = URL.createObjectURL(wavBlob);
-
-      memoryTtsUrls.set(cacheKey, objUrl);
-      if ('caches' in window) {
+      let lastErr = 'TTS_ERROR';
+      for (const model of ttsModels) {
         try {
-          const cache = await caches.open(TTS_CACHE_NAME);
-          await cache.put(cacheReqUrl, new Response(wavBlob, { headers: { 'Content-Type': 'audio/wav' } }));
-        } catch {
-          // 메모리 캐시는 유지됨
+          const res = await fetchWithTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify(payload)
+            },
+            30000
+          );
+
+          if (!res.ok) {
+            lastErr = `TTS_${res.status}`;
+            continue;
+          }
+
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          const audioBase64 = part?.inlineData?.data;
+          const mimeType = part?.inlineData?.mimeType || '';
+          if (!audioBase64) {
+            lastErr = 'TTS_EMPTY';
+            continue;
+          }
+
+          const rateMatch = mimeType.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const wavBlob = pcm16Base64ToWavBlob(audioBase64, sampleRate);
+          const objUrl = URL.createObjectURL(wavBlob);
+
+          memoryTtsUrls.set(cacheKey, objUrl);
+          if ('caches' in window) {
+            try {
+              const cache = await caches.open(TTS_CACHE_NAME);
+              await cache.put(cacheReqUrl, new Response(wavBlob, { headers: { 'Content-Type': 'audio/wav' } }));
+            } catch {
+              // 메모리 캐시는 유지됨
+            }
+          }
+          return objUrl;
+        } catch (e) {
+          lastErr = e.message || 'TTS_FAIL';
         }
       }
-
-      return objUrl;
+      throw new Error(lastErr);
     }
 
-    // iOS Safari 스피커 출력 세션을 깨워주는 무음 오디오 컨텍스트 활성화
     function unlockIOSAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1931,7 +1981,6 @@
       }
     }
 
-    // 기기 내 가장 자연스러운 고급(Enhanced/Premium/Natural) 영어 음성 선택
     function pickBestEnglishVoice() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
@@ -2119,7 +2168,7 @@ Return ONLY valid JSON with these exact keys:
   "speakingStarter": "One friendly, open-ended English conversation starter question"
 }`;
         const raw = await callGemini(prompt, 'You are an encouraging English teacher creating daily bite-sized lessons. Output pure JSON only.');
-        const cleaned = raw.replace(/```json|```/g, '').trim();
+        const cleaned = raw.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim();
         const parsed = JSON.parse(cleaned);
         if (parsed && parsed.titleKo && parsed.original) {
           state.topic = {
@@ -2154,6 +2203,8 @@ Return ONLY valid JSON with these exact keys:
       state.writingFeedback = null;
       state.writingQA = [];
       state.chatMessages = [{ role: 'ai', text: state.topic.speakingStarter }];
+      const textareaEl = document.getElementById('writing-textarea');
+      if (textareaEl) textareaEl.value = '';
       saveDraftState();
       cleanupStaleTtsCache();
     }
@@ -2163,7 +2214,7 @@ Return ONLY valid JSON with these exact keys:
     }
 
     /* =========================================================
-       5. READING SCREEN (Levels, Level-matched Translation, Word Tap, TTS)
+       5. READING SCREEN (Levels, Level-matched Translation, Word Tap, Gemini TTS)
     ========================================================= */
     function setReadingLevel(level) {
       stopAllSpeech();
@@ -2266,6 +2317,7 @@ Return ONLY valid JSON with these exact keys:
       document.getElementById('speed-08').classList.toggle('active', rate === 0.8);
       document.getElementById('speed-10').classList.toggle('active', rate === 1.0);
       if (currentReadAudio && !currentReadAudio.paused) {
+        currentReadAudio.defaultPlaybackRate = rate;
         currentReadAudio.playbackRate = rate;
         return;
       }
@@ -2275,7 +2327,6 @@ Return ONLY valid JSON with these exact keys:
       }
     }
 
-    // API 키 미설정 또는 한도 초과 시 사용하는 기본 기기 음성 폴백
     function playBrowserSpeech(text) {
       if (!('speechSynthesis' in window)) {
         showToast('이 브라우저에서는 음성 재생을 지원하지 않아요');
@@ -2326,7 +2377,6 @@ Return ONLY valid JSON with these exact keys:
       speakNextSentence();
     }
 
-    // Gemini 원어민 음성 우선 재생 (지문당 1회 생성 후 임시 저장·재사용)
     async function toggleReadAudio() {
       unlockIOSAudio();
 
@@ -2350,8 +2400,10 @@ Return ONLY valid JSON with these exact keys:
       const cacheKey = getTtsCacheKey(state.topic.id, state.readingLevel);
       const isAlreadyCached = memoryTtsUrls.has(cacheKey);
 
-      // iOS Safari 비동기 재생 허용을 위해 사용자 터치 시점에 Audio 인스턴스를 먼저 생성
+      // iOS Safari 비동기 재생 잠금 해제를 위해 사용자 터치 순간 무음 WAV로 오디오 요소를 미리 활성화
       const audio = new Audio();
+      audio.src = SILENT_WAV_URI;
+      audio.play().catch(() => {});
       currentReadAudio = audio;
 
       if (!isAlreadyCached) {
@@ -2370,7 +2422,11 @@ Return ONLY valid JSON with these exact keys:
         if (tipEl) tipEl.textContent = '🎙️ Gemini 원어민 음성 재생 중 (임시 저장되어 다시 들어도 추가 소모 없음)';
 
         audio.src = audioUrl;
+        audio.defaultPlaybackRate = state.playbackRate;
         audio.playbackRate = state.playbackRate;
+        audio.onplaying = () => {
+          audio.playbackRate = state.playbackRate;
+        };
         audio.onended = () => {
           if (token === ttsRequestToken) stopAllSpeech();
         };
@@ -2379,6 +2435,7 @@ Return ONLY valid JSON with these exact keys:
         };
 
         await audio.play();
+        audio.playbackRate = state.playbackRate;
       } catch (err) {
         if (token !== ttsRequestToken) return;
         stopAllSpeech();
@@ -2386,65 +2443,6 @@ Return ONLY valid JSON with these exact keys:
         showToast('원어민 음성 한도 또는 지연으로 기본 음성으로 들려드려요');
         playBrowserSpeech(text);
       }
-    }
-
-    // 문장 단위로 끊어 자연스러운 호흡과 고급 음성을 적용해 읽기
-    function toggleReadAudio() {
-      if (!('speechSynthesis' in window)) {
-        showToast('이 브라우저에서는 음성 재생을 지원하지 않아요');
-        return;
-      }
-
-      unlockIOSAudio();
-
-      if (isReadingAloud || window.speechSynthesis.speaking) {
-        stopAllSpeech();
-        return;
-      }
-
-      const text = state.topic[state.readingLevel] || state.topic.original;
-      const sentences = (text.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g) || [text])
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      const voice = preferredEnglishVoice || pickBestEnglishVoice();
-      const btn = document.getElementById('audio-play-btn');
-      btn.textContent = '⏸ 정지';
-      isReadingAloud = true;
-      window.speechSynthesis.cancel();
-
-      let idx = 0;
-      const speakNextSentence = () => {
-        if (!isReadingAloud || idx >= sentences.length) {
-          stopAllSpeech();
-          return;
-        }
-
-        const utter = new SpeechSynthesisUtterance(sentences[idx]);
-        utter.lang = 'en-US';
-        if (voice) utter.voice = voice;
-        utter.rate = state.playbackRate;
-        utter.pitch = 1.02;
-
-        utter.onend = () => {
-          if (!isReadingAloud) return;
-          idx += 1;
-          if (idx < sentences.length) {
-            const pauseMs = state.playbackRate < 1.0 ? 340 : 250;
-            sentenceQueueTimer = setTimeout(speakNextSentence, pauseMs);
-          } else {
-            stopAllSpeech();
-          }
-        };
-
-        utter.onerror = () => {
-          stopAllSpeech();
-        };
-
-        window.speechSynthesis.speak(utter);
-      };
-
-      speakNextSentence();
     }
 
     function speakText(text, rate = 0.96) {
@@ -2475,7 +2473,6 @@ Return ONLY valid JSON with these exact keys:
         qKoEl.style.display = 'none';
       }
 
-      // 작성한 원문이 사라지지 않도록 우선순위 보완
       if (!state.writingText && state.writingFeedback && state.writingFeedback.originalText) {
         state.writingText = state.writingFeedback.originalText;
       }
@@ -2545,7 +2542,7 @@ Return ONLY valid JSON:
   "noteKo": "1~2 short, friendly Korean sentences explaining what makes the expression smoother"
 }`;
         const raw = await callGemini(prompt, 'You are a supportive, warm Korean-English writing coach. Output pure JSON only.');
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const parsed = JSON.parse(raw.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim());
         state.writingFeedback = {
           originalText: text,
           betterEn: parsed.betterEn || text,
@@ -2652,8 +2649,10 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
     let shouldSendOnEnd = false;
     let finalTranscript = '';
     let interimTranscript = '';
+    let stopFallbackTimer = null;
 
     function resetMicUI() {
+      clearTimeout(stopFallbackTimer);
       isListening = false;
       shouldSendOnEnd = false;
       finalTranscript = '';
@@ -2675,6 +2674,16 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
       resetMicUI();
     }
 
+    function finishAndSendSpeech() {
+      const captured = (finalTranscript + ' ' + interimTranscript).trim();
+      resetMicUI();
+      if (captured) {
+        handleUserSpeech(captured);
+      } else {
+        showToast('인식된 영어 문장이 없어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요!');
+      }
+    }
+
     function toggleMicRecording() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
@@ -2683,21 +2692,22 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
         return;
       }
 
-      // 이미 듣는 중이라면 → 지금까지 말한 내용 확정 전송
       if (isListening && recognition) {
         shouldSendOnEnd = true;
         isListening = false;
         try {
           recognition.stop();
+          stopFallbackTimer = setTimeout(() => {
+            if (shouldSendOnEnd) {
+              finishAndSendSpeech();
+            }
+          }, 700);
         } catch {
-          const captured = (finalTranscript + ' ' + interimTranscript).trim();
-          resetMicUI();
-          if (captured) handleUserSpeech(captured);
+          finishAndSendSpeech();
         }
         return;
       }
 
-      // AI 음성 출력(TTS)과 iOS 사파리 오디오 세션 충돌 방지를 위해 먼저 출력 중지 후 짧은 대기
       stopAllSpeech();
       unlockIOSAudio();
 
@@ -2728,14 +2738,14 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
 
       recognition = new SpeechRec();
       recognition.lang = 'en-US';
-      recognition.continuous = true;      // 중간에 숨을 골라도 끊기지 않도록 연속 인식
-      recognition.interimResults = true;  // 말하는 도중 실시간 자막 표시
+      recognition.continuous = true;
+      recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
         if (!isListening) return;
         micLabel.innerHTML = '다 말했으면<br>눌러서 전송';
-        if (!finalTranscript) {
+        if (!finalTranscript && !interimTranscript) {
           liveText.textContent = '영어로 편하게 말씀해 보세요...';
         }
       };
@@ -2762,39 +2772,34 @@ Answer concisely and kindly in Korean (2-3 short sentences max) with clear Engli
           showToast('마이크 권한이 차단되어 있어요. 브라우저 설정에서 마이크를 허용해 주세요.');
           return;
         }
-        if (event.error === 'no-speech' && isListening && !finalTranscript && !interimTranscript) {
-          // 아직 아무 말도 시작 안 했으면 계속 대기
-          return;
-        }
       };
 
       recognition.onend = () => {
-        const captured = (finalTranscript + ' ' + interimTranscript).trim();
-
-        // 사용자가 '눌러서 전송'을 누른 경우
         if (shouldSendOnEnd) {
-          resetMicUI();
-          if (captured) {
-            handleUserSpeech(captured);
-          } else {
-            showToast('인식된 영어 문장이 없어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요!');
-          }
+          finishAndSendSpeech();
           return;
         }
 
-        // iOS 사파리가 긴 침묵 후 자체 종료했을 때: 이미 말한 내용이 있으면 자동 전송, 없으면 이어서 듣기
+        // 사용자가 전송 버튼을 누르기 전이라면 중간에 숨을 골라도 끊기지 않고 계속 이어서 인식
         if (isListening) {
-          if (captured) {
-            resetMicUI();
-            handleUserSpeech(captured);
-          } else {
+          if (interimTranscript) {
+            finalTranscript = (finalTranscript + ' ' + interimTranscript).trim();
+            interimTranscript = '';
+          }
+          setTimeout(() => {
+            if (!isListening) return;
             try {
               recognition.start();
             } catch {
+              const captured = finalTranscript.trim();
               resetMicUI();
-              showToast('음성 인식이 잠시 멈췄어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요.');
+              if (captured) {
+                handleUserSpeech(captured);
+              } else {
+                showToast('음성 인식이 잠시 멈췄어요. 다시 누르거나 ⌨️ 입력을 이용해 보세요.');
+              }
             }
-          }
+          }, 120);
         }
       };
 
@@ -2847,7 +2852,7 @@ Return ONLY valid JSON:
   "reply": "Warm, brief AI conversational response in English"
 }`;
         const raw = await callGemini(prompt, 'You are a friendly English conversation partner. Output pure JSON only.');
-        const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        const parsed = JSON.parse(raw.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim());
 
         for (let i = state.chatMessages.length - 1; i >= 0; i--) {
           if (state.chatMessages[i].role === 'user') {
@@ -3116,8 +3121,6 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
 
     /* =========================================================
        9. API KEY MODAL & GEMINI API HELPER
-          - x-goog-api-key 헤더 사용
-          - 빠르고 여유 있는 flash-lite 계열 최우선 정렬 + 503 자동 재시도
     ========================================================= */
     function openApiModal() {
       document.getElementById('api-key-input').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
@@ -3139,6 +3142,7 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
       if (!val) {
         localStorage.removeItem(STORAGE_KEYS.API_KEY);
         cachedModels = null;
+        cachedTtsModels = null;
         closeModal('api-modal');
         showToast('API 키를 비웠어요');
         return;
@@ -3146,6 +3150,7 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
 
       localStorage.setItem(STORAGE_KEYS.API_KEY, val);
       cachedModels = null;
+      cachedTtsModels = null;
       btn.disabled = true;
       btn.textContent = '연결 확인 중...';
       statusBox.className = 'api-status-box ok';
@@ -3262,7 +3267,6 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
         .replace(/"/g, '&quot;');
     }
 
-    // AI 응답의 **강조** 문법과 줄바꿈을 깔끔한 HTML로 변환
     function formatRichText(str) {
       return escapeHtml(str)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -3270,7 +3274,11 @@ Give 1~2 natural spoken English expressions they can use right now, with brief K
     }
 
     function escapeAttr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\r?\n/g, ' ');
     }
 
     /* =========================================================
