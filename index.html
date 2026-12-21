@@ -2102,56 +2102,40 @@
         }
         if (isToday) circle.classList.add('today-ring');
 
-        const name = document.createElement('span');
-        name.className = 'day-name';
-        name.textContent = labels[i];
-
-        item.appendChild(circle);
-        item.appendChild(name);
-        weekRow.appendChild(item);
-      }
-
-      const bannerWrap = document.getElementById('weekend-banner-wrap');
-      bannerWrap.innerHTML = '';
-      if (dayOfWeek === 6 || dayOfWeek === 0) {
-        const sat = new Date(today);
-        sat.setDate(today.getDate() + (dayOfWeek === 0 ? -1 : 0));
-        const satDone = Boolean(records[formatDateStr(sat)]);
-
-        const banner = document.createElement('div');
-        banner.className = 'weekend-banner';
-        if (dayOfWeek === 0 && satDone) {
-          banner.textContent = '🎉 주말 이틀 연속 출석! 오늘 일요일은 가벼운 보너스 수다도 열려 있어요.';
-        } else {
-          banner.textContent = '🌿 주말 복습 모드: 이번 주 배운 표현들을 가볍게 되짚어 보세요.';
+    function getExcludedTopicTitles() {
+      const records = loadRecords();
+      const titles = new Set();
+      Object.values(records).forEach(rec => {
+        if (rec && rec.topic && rec.topic.titleKo) {
+          titles.add(rec.topic.titleKo.trim());
         }
-        bannerWrap.appendChild(banner);
+      });
+      if (state.topic && state.topic.titleKo) {
+        titles.add(state.topic.titleKo.trim());
       }
-
-      document.getElementById('home-topic-ko').innerHTML = state.topic.titleKo.replace(/\n/g, '<br>');
-      document.getElementById('home-topic-en').textContent = state.topic.titleEn;
-
-      const hasProgress = Boolean(state.writingText.trim() || state.writingFeedback || state.chatMessages.length > 1);
-      document.getElementById('start-btn').textContent = hasProgress ? '이어서 시작하기' : '시작하기';
+      return Array.from(titles).slice(-40);
     }
 
-    async function changeTopic() {
-      const btn = document.getElementById('change-topic-btn');
-      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
-
-      if (!apiKey) {
-        state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
-        state.topic = BUILTIN_TOPICS[state.topicIndex];
-        resetSessionForNewTopic();
-        renderHome();
-        showToast('추천 주제로 바뀌었어요 (🔑 키 설정 시 AI 새 주제 생성)');
-        return;
+    function pickNextBuiltinTopic() {
+      const excluded = new Set(getExcludedTopicTitles());
+      for (let i = 1; i <= BUILTIN_TOPICS.length; i++) {
+        const idx = (state.topicIndex + i) % BUILTIN_TOPICS.length;
+        if (!excluded.has(BUILTIN_TOPICS[idx].titleKo.trim())) {
+          state.topicIndex = idx;
+          return BUILTIN_TOPICS[idx];
+        }
       }
+      state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
+      return BUILTIN_TOPICS[state.topicIndex];
+    }
 
-      btn.disabled = true;
-      btn.textContent = 'AI가 새 주제 고르는 중...';
-      try {
-        const prompt = `Create 1 calm, everyday-life English learning topic (about daily habits, health, culture, nature, psychology, or warm lifestyle—no politics or distressing news).
+    async function fetchNewAiTopic() {
+      const excludedTitles = getExcludedTopicTitles();
+      const avoidBlock = excludedTitles.length
+        ? `\nIMPORTANT: Do NOT repeat or closely resemble any of these previously studied topics:\n- ${excludedTitles.join('\n- ')}\nChoose a completely fresh, different theme.`
+        : '';
+
+      const prompt = `Create 1 calm, everyday-life English learning topic (about daily habits, health, culture, nature, psychology, food, travel, relationships, books, or warm lifestyle—no politics or distressing news).${avoidBlock}
 Return ONLY valid JSON with these exact keys:
 {
   "titleKo": "한 줄 한국어 주제 제목 (예: 아침의 조용한 10분이 하루의 여유를 만든다.)",
@@ -2167,27 +2151,43 @@ Return ONLY valid JSON with these exact keys:
   "expressions": [{"en": "expression 1", "ko": "뜻 1"}, {"en": "expression 2", "ko": "뜻 2"}, {"en": "expression 3", "ko": "뜻 3"}, {"en": "expression 4", "ko": "뜻 4"}],
   "speakingStarter": "One friendly, open-ended English conversation starter question"
 }`;
-        const raw = await callGemini(prompt, 'You are an encouraging English teacher creating daily bite-sized lessons. Output pure JSON only.');
-        const cleaned = raw.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim();
-        const parsed = JSON.parse(cleaned);
-        if (parsed && parsed.titleKo && parsed.original) {
-          state.topic = {
-            id: 'ai-' + Date.now(),
-            translationOriginalKo: parsed.translationOriginalKo || parsed.translationKo || '',
-            translationCoreKo: parsed.translationCoreKo || parsed.translationOriginalKo || parsed.translationKo || '',
-            translationEasyKo: parsed.translationEasyKo || parsed.translationCoreKo || parsed.translationKo || '',
-            questionEn: parsed.questionEn || parsed.titleEn,
-            ...parsed
-          };
-          resetSessionForNewTopic();
-          renderHome();
-          showToast('✨ AI가 오늘의 새 주제를 가져왔어요!');
-        } else {
-          throw new Error('Invalid JSON');
-        }
+      const raw = await callGemini(prompt, 'You are an encouraging English teacher creating daily bite-sized lessons. Output pure JSON only.');
+      const cleaned = raw.replace(/\x60\x60\x60json|\x60\x60\x60/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (parsed && parsed.titleKo && parsed.original) {
+        return {
+          id: 'ai-' + Date.now(),
+          translationOriginalKo: parsed.translationOriginalKo || parsed.translationKo || '',
+          translationCoreKo: parsed.translationCoreKo || parsed.translationOriginalKo || parsed.translationKo || '',
+          translationEasyKo: parsed.translationEasyKo || parsed.translationCoreKo || parsed.translationKo || '',
+          questionEn: parsed.questionEn || parsed.titleEn,
+          ...parsed
+        };
+      }
+      throw new Error('Invalid JSON');
+    }
+
+    async function changeTopic() {
+      const btn = document.getElementById('change-topic-btn');
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+
+      if (!apiKey) {
+        state.topic = pickNextBuiltinTopic();
+        resetSessionForNewTopic();
+        renderHome();
+        showToast('추천 주제로 바뀌었어요 (🔑 키 설정 시 AI 새 주제 생성)');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'AI가 새 주제 고르는 중...';
+      try {
+        state.topic = await fetchNewAiTopic();
+        resetSessionForNewTopic();
+        renderHome();
+        showToast('✨ AI가 오늘의 새 주제를 가져왔어요!');
       } catch (e) {
-        state.topicIndex = (state.topicIndex + 1) % BUILTIN_TOPICS.length;
-        state.topic = BUILTIN_TOPICS[state.topicIndex];
+        state.topic = pickNextBuiltinTopic();
         resetSessionForNewTopic();
         renderHome();
         showToast('추천 주제로 변경했어요 (🔑 키 설정에서 연결 확인 가능)');
@@ -2270,39 +2270,39 @@ Return ONLY valid JSON with these exact keys:
       document.getElementById('trans-toggle').classList.toggle('on', state.showTranslation);
       document.getElementById('word-popup').classList.remove('show');
     }
-
-    async function lookupWord(word, spanEl) {
-      document.querySelectorAll('.word-span.selected').forEach(s => s.classList.remove('selected'));
-      spanEl.classList.add('selected');
-
-      const popup = document.getElementById('word-popup');
-      const wordEl = document.getElementById('popup-word');
-      const meanEl = document.getElementById('popup-meaning');
-
-      wordEl.textContent = word;
-      popup.classList.add('show');
-
-      const lower = word.toLowerCase();
-      if (LOCAL_DICT[lower]) {
-        meanEl.textContent = `: ${LOCAL_DICT[lower]}`;
-        return;
-      }
+    async function completeTodayLesson() {
+      const todayStr = getTodayStr();
+      const records = loadRecords();
+      const savedWriting = state.writingText || (state.writingFeedback && state.writingFeedback.originalText) || '';
+      records[todayStr] = {
+        date: todayStr,
+        topic: state.topic,
+        readingLevel: state.readingLevel,
+        writingText: savedWriting,
+        writingFeedback: state.writingFeedback,
+        writingQA: state.writingQA,
+        chatMessages: state.chatMessages,
+        completedAt: new Date().toISOString()
+      };
+      saveRecords(records);
 
       const apiKey = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
-      if (!apiKey) {
-        meanEl.textContent = ': (상단 🔑 키 설정 후 모든 단어 자동 검색 가능)';
-        return;
-      }
+      state.topic = pickNextBuiltinTopic();
+      resetSessionForNewTopic();
 
-      meanEl.textContent = ': 뜻 찾는 중...';
-      try {
-        const res = await callGemini(
-          `Give only the concise Korean dictionary meaning (1 to 3 words) of the English word "${word}" in this context: "${state.topic.original}". No extra explanation.`,
-          'You are a concise English-Korean dictionary.'
-        );
-        meanEl.textContent = `: ${res.trim()}`;
-      } catch {
-        meanEl.textContent = ': 뜻을 불러오지 못했어요';
+      showToast('🎉 오늘의 학습이 캘린더에 기록되었어요!');
+      goScreen('calendar');
+
+      if (apiKey) {
+        try {
+          const nextTopic = await fetchNewAiTopic();
+          state.topic = nextTopic;
+          resetSessionForNewTopic();
+          if (state.currentScreen === 'home') renderHome();
+          showToast('✨ 내일을 위한 중복 없는 새 주제를 준비해 두었어요!');
+        } catch {
+          // 네트워크/한도 일시 오류 시 이미 세팅된 미학습 추천 주제를 유지
+        }
       }
     }
 
